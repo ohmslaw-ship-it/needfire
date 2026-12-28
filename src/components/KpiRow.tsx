@@ -50,7 +50,7 @@ export function KpiRow() {
           <div className="nf-type-label">{kpi.label}</div>
           <div
             className={
-              kpi.primary ? "nf-type-kpi-primary my-2.5" : "nf-type-kpi my-2.5"
+              kpi.primary ? "nf-type-kpi-arr-risk my-2.5" : "nf-type-kpi my-2.5"
             }
           >
             {kpi.value}

@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CanvasWash } from "./CanvasWash";
 import { ScrollArea } from "./ScrollArea";
 import { Sheet } from "./Sheet";
 import { MobilePageFooter } from "./MobilePageFooter";
@@ -39,7 +38,6 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="relative isolate box-border flex h-dvh max-h-dvh w-full max-w-none flex-col overflow-hidden p-[var(--nf-shell-margin)]">
-      <CanvasWash />
       <Sheet>
         <Sidebar />
         <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">

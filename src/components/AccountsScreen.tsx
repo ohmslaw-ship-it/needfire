@@ -82,12 +82,12 @@ function StatusCell({ status }: { status: AccountStatus }) {
         : "Healthy";
   const dotClass =
     status === "critical"
-      ? "bg-ember"
+      ? "bg-risk-high"
       : status === "watch"
         ? "bg-[var(--hair-status-watch)]"
         : "bg-[var(--hair-input)]";
   const textClass =
-    status === "critical" ? "text-ember font-medium" : "text-ink-3";
+    status === "critical" ? "font-medium text-risk-high" : "text-ink-3";
 
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">

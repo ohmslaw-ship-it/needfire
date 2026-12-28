@@ -4,7 +4,6 @@ import {
   readCaseStudyMarkdown,
 } from "@/lib/caseStudyAssets";
 import { enrichCaseStudyMarkdown } from "@/lib/enrichCaseStudyMarkdown";
-import { CanvasWash } from "./CanvasWash";
 import { CaseStudyFade } from "./CaseStudyFade";
 import { CaseStudyMarkdown } from "./CaseStudyMarkdown";
 import { ScrollArea } from "./ScrollArea";
@@ -17,7 +16,6 @@ export function CaseStudyScreen() {
 
   return (
     <div className="relative isolate box-border flex h-dvh max-h-dvh w-full max-w-none flex-col overflow-hidden p-[var(--nf-shell-margin)]">
-      <CanvasWash />
       <Sheet showSidebar={false}>
         <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
           <header className="shrink-0 border-b border-line px-[var(--nf-pad-x)] py-5">

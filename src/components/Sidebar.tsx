@@ -46,7 +46,7 @@ function NavLink({
     >
       <span
         className={`hidden h-1.5 w-1.5 shrink-0 rounded-full lg:inline-block ${
-          active ? "bg-ember" : "bg-transparent"
+          active ? "bg-ink" : "bg-transparent"
         }`}
         aria-hidden
       />

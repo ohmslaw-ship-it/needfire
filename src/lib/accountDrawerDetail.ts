@@ -1,5 +1,6 @@
 import {
   accountDrawerDetails,
+  type EmailDraft,
   type Tone,
   type AccountDrawerDetail,
 } from "@/data/sample";
@@ -33,4 +34,14 @@ export function draftForTone(
   tone: Tone,
 ) {
   return detail?.drafts[tone];
+}
+
+export function draftContactFirstName(draft: EmailDraft | undefined): string {
+  if (!draft) return "there";
+  const text = draft.paragraphs[0] ?? "";
+  const hi = /^Hi\s+([^,—–-]+)/i.exec(text);
+  if (hi) return hi[1].trim();
+  const executive = /^([^—–-]+)\s*[—–-]/.exec(text);
+  if (executive) return executive[1].trim();
+  return "there";
 }

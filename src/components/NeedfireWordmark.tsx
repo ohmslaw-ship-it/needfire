@@ -12,7 +12,7 @@ export function NeedfireWordmark({ size = 26, className = "" }: NeedfireWordmark
 
   return (
     <div
-      className={`font-display leading-none font-normal tracking-[-0.01em] text-ink [font-variation-settings:'SOFT'_100,'opsz'_40] ${className}`.trim()}
+      className={`font-display leading-none text-ink ${className}`.trim()}
       style={{ fontSize: sizePx }}
       aria-label="Needfire"
     >
@@ -21,7 +21,7 @@ export function NeedfireWordmark({ size = 26, className = "" }: NeedfireWordmark
         <span className="relative inline-block">
           ı
           <svg
-            className="pointer-events-none absolute top-[-0.02em] left-1/2 h-[0.42em] w-[0.34em] -translate-x-1/2 fill-ember"
+            className="pointer-events-none absolute top-[-0.02em] left-1/2 h-[0.42em] w-[0.34em] -translate-x-1/2 fill-risk-high"
             viewBox="0 0 16 16"
             aria-hidden
           >

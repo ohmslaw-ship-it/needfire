@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/Providers";
-import { fontBody, fontDisplay } from "@/lib/fonts";
+import { geist } from "@/lib/fonts";
 import { siteDescription, siteOgImage, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontDisplay.variable} ${fontBody.variable}`}>
+    <html lang="en" className={geist.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

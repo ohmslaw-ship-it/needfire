@@ -1,35 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #eceae6;
-  --frame: rgba(22, 24, 29, 0.06);
-  --surface: #faf9f7;
+  --bg: #e9ebef;
+  --frame: rgba(18, 21, 28, 0.06);
+  --surface: #f4f5f7;
   --surface-2: #ffffff;
-  --hair: rgba(22, 24, 29, 0.09);
-  --ink: #16181d;
-  --muted: #585c65;
-  --faint: #8a8e96;
-  --accent: #d9461f;
+  --hair: rgba(18, 21, 28, 0.08);
+  --ink: #12151c;
+  --muted: #5b6170;
+  --faint: #8b91a0;
+  --accent: #12151c;
   --accent-ink: #ffffff;
-  --risk-high: #d9461f;
-  --risk-mid: #3c4048;
-  --risk-low: rgba(22, 24, 29, 0.2);
-  --drawer-surface: rgba(255, 255, 255, 0.72);
+  --risk-high: #e5484d;
+  --risk-mid: #d9822b;
+  --risk-low: #8b91a0;
+  --drawer-surface: var(--surface-2);
   --scrim: rgba(0, 0, 0, 0.24);
-  --ink-hover-fill: rgba(22, 24, 29, 0.03);
-  --ink-selected-fill: rgba(22, 24, 29, 0.05);
-  --hair-strong: rgba(22, 24, 29, 0.12);
-  --hair-faint: rgba(22, 24, 29, 0.08);
-  --hair-input: rgba(22, 24, 29, 0.22);
-  --hair-status-watch: rgba(22, 24, 29, 0.45);
-  --shadow-ink-04: rgba(22, 24, 29, 0.04);
-  --shadow-ink-05: rgba(20, 24, 30, 0.05);
-  --shadow-ink-10: rgba(22, 24, 29, 0.1);
-  --shadow-ink-14: rgba(22, 24, 29, 0.14);
-  --shadow-ink-16: rgba(22, 24, 29, 0.16);
-  --shadow-ink-24: rgba(22, 24, 29, 0.24);
-  --accent-wash: rgba(217, 70, 31, 0.06);
-  --scrollbar-thumb: rgba(22, 24, 29, 0.18);
+  --ink-hover-fill: rgba(18, 21, 28, 0.03);
+  --ink-selected-fill: rgba(18, 21, 28, 0.05);
+  --hair-strong: rgba(18, 21, 28, 0.12);
+  --hair-faint: rgba(18, 21, 28, 0.06);
+  --hair-input: rgba(18, 21, 28, 0.22);
+  --hair-status-watch: rgba(18, 21, 28, 0.35);
+  --shadow-ink-04: rgba(18, 21, 28, 0.04);
+  --shadow-ink-05: rgba(18, 21, 28, 0.05);
+  --shadow-ink-10: rgba(18, 21, 28, 0.1);
+  --shadow-ink-14: rgba(18, 21, 28, 0.12);
+  --shadow-ink-16: rgba(18, 21, 28, 0.14);
+  --shadow-ink-24: rgba(18, 21, 28, 0.18);
+  --scrollbar-thumb: rgba(18, 21, 28, 0.16);
 
   --nf-shell-margin: clamp(16px, 2vw, 32px);
   --nf-shell-radius: 28px;
@@ -49,11 +48,6 @@
     36px,
     calc(36px + 2.88px * (100vw - 1680px) / 240px),
     38.88px
-  );
-  --nf-size-kpi-primary: clamp(
-    42px,
-    calc(42px + 3.36px * (100vw - 1680px) / 240px),
-    45.36px
   );
   --nf-size-section: clamp(
     15px,
@@ -118,10 +112,9 @@
 @theme inline {
   --color-paper: var(--bg);
   --color-ink: var(--ink);
-  --color-ink-2: var(--risk-mid);
+  --color-ink-2: var(--muted);
   --color-ink-3: var(--muted);
   --color-line: var(--hair);
-  --color-ember: var(--accent);
   --color-sheet: var(--surface);
   --color-drawer: var(--drawer-surface);
   --color-card: var(--surface-2);
@@ -130,8 +123,7 @@
   --color-risk-mid: var(--risk-mid);
   --color-risk-low: var(--risk-low);
   --color-faint: var(--faint);
-  --font-display: var(--font-display), ui-serif, Georgia, serif;
-  --font-body: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -153,7 +145,7 @@
     scrollbar-width: none;
     background: var(--bg);
     color: var(--ink);
-    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-body);
     line-height: var(--nf-lh-body);
     -webkit-font-smoothing: antialiased;
@@ -191,8 +183,9 @@
   }
 
   .font-display {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
-    font-variation-settings: "SOFT" 100, "opsz" 40;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .tabular-nums {
@@ -212,67 +205,83 @@
 
 @layer components {
   .nf-type-page-title {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-page-title);
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
-    letter-spacing: -0.025em;
-    font-variation-settings: "SOFT" 100, "opsz" 72;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .nf-type-greeting {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-greeting);
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
-    letter-spacing: -0.025em;
-    font-variation-settings: "SOFT" 100, "opsz" 72;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .nf-type-drawer-title {
-    font-family: var(--font-display);
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-drawer-title);
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
+    font-weight: 600;
     letter-spacing: -0.02em;
-    font-variation-settings: "SOFT" 100, "opsz" 60;
   }
 
   .nf-type-kpi {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-kpi);
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
-    letter-spacing: -0.01em;
-    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums lining-nums;
   }
 
-  .nf-type-kpi-primary {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
-    font-size: var(--nf-size-kpi-primary);
+  .nf-type-kpi-arr-risk {
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    font-size: 40px;
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
-    letter-spacing: -0.01em;
-    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums lining-nums;
+    color: var(--risk-high);
+  }
+
+  @media (min-width: 1024px) {
+    .nf-type-kpi-arr-risk {
+      font-size: 56px;
+    }
   }
 
   .nf-type-figure {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-drawer-title);
     line-height: var(--nf-lh-page-title);
-    font-weight: 350;
-    letter-spacing: -0.01em;
-    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums lining-nums;
   }
 
   .nf-type-section {
     font-size: var(--nf-size-section);
     line-height: var(--nf-lh-body);
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .nf-cant-wait-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nf-cant-wait-heading::before {
+    content: "";
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--risk-high);
   }
 
   .nf-type-body {
@@ -301,7 +310,7 @@
   }
 
   .nf-risk-score-healthy {
-    color: var(--muted);
+    color: var(--risk-low);
   }
 
   .nf-table-cell {
@@ -506,9 +515,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    height: 36px;
     border-radius: 12px;
-    padding: 10px 16px;
-    font-size: var(--nf-size-body);
+    padding: 0 16px;
+    font-size: 14px;
     font-weight: 600;
     background: var(--accent);
     color: var(--accent-ink);
@@ -520,19 +530,28 @@
   }
 
   .nf-draft-preview {
-    margin-top: 16px;
+    margin-top: 18px;
     padding-top: 16px;
     border-top: 1px solid var(--hair);
   }
 
+  .nf-draft-preview-meta {
+    font-size: 13px;
+    line-height: var(--nf-lh-body);
+    color: var(--muted);
+  }
+
   .nf-draft-preview-subject {
-    font-size: var(--nf-size-body);
-    font-weight: 600;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--nf-lh-body);
     color: var(--ink);
   }
 
   .nf-draft-preview-body {
-    font-size: var(--nf-size-secondary);
+    margin-top: 6px;
+    font-size: 14px;
     line-height: var(--nf-lh-body);
     color: var(--muted);
     display: -webkit-box;

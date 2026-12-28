@@ -4,7 +4,11 @@ import { useMemo } from "react";
 import type { AccountStatus } from "@/data/accounts";
 import { useSettings } from "@/context/SettingsContext";
 import { useComputedAccountById } from "@/lib/useComputedAccounts";
-import { draftForTone, resolveDrawerDetail } from "@/lib/accountDrawerDetail";
+import {
+  draftContactFirstName,
+  draftForTone,
+  resolveDrawerDetail,
+} from "@/lib/accountDrawerDetail";
 import { riskScoreClass } from "./RiskBar";
 
 export type CantWaitCardAccount = {
@@ -35,6 +39,7 @@ export function CantWaitCard({
     [account.id, signOffName, live],
   );
   const draft = draftForTone(detail, defaultTone);
+  const contact = draftContactFirstName(draft);
   const previewBody = draft?.paragraphs[0] ?? "";
 
   return (
@@ -56,8 +61,9 @@ export function CantWaitCard({
       <p className="nf-type-secondary mt-[18px] tabular-nums">{account.whenLabel}</p>
       {draft ? (
         <div className="nf-draft-preview">
+          <p className="nf-draft-preview-meta">Draft · to {contact}</p>
           <p className="nf-draft-preview-subject">{draft.subject}</p>
-          <p className="nf-draft-preview-body mt-1.5">{previewBody}</p>
+          <p className="nf-draft-preview-body">{previewBody}</p>
           <button
             type="button"
             className="nf-open-draft-btn mt-4"
