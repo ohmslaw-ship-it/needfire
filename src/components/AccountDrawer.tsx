@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import {
-  accountDrawerDetails,
-  getAccountName,
-  type Tone,
-} from "@/data/sample";
-import { buildGeneratedDrawerDetail, type Account } from "@/data/accounts";
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { getAccountName, type Tone } from "@/data/sample";
 import { useSettings } from "@/context/SettingsContext";
 import { useComputedAccountById } from "@/lib/useComputedAccounts";
+import { resolveDrawerDetail } from "@/lib/accountDrawerDetail";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrollArea } from "./ScrollArea";
 
 type AccountDrawerProps = {
@@ -24,28 +27,8 @@ const toneLabels: { id: Tone; label: string }[] = [
   { id: "executive", label: "Executive" },
 ];
 
-function resolveDrawerDetail(
-  accountId: string,
-  signOffName: string,
-  liveAccount?: Account,
-) {
-  const stored = accountDrawerDetails[accountId];
-  const signoff = signOffName.trim() || "Meera";
-  if (stored) {
-    return {
-      ...stored,
-      risk: liveAccount?.risk ?? stored.risk,
-      drafts: Object.fromEntries(
-        Object.entries(stored.drafts).map(([tone, draft]) => [
-          tone,
-          { ...draft, signoff },
-        ]),
-      ) as typeof stored.drafts,
-    };
-  }
-  if (!liveAccount) return undefined;
-  return buildGeneratedDrawerDetail(liveAccount, signoff);
-}
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 function AccountDrawerBody({
   accountId,
@@ -99,7 +82,7 @@ function AccountDrawerBody({
     <>
       <h2 className="nf-type-drawer-title mt-3.5 mb-2.5">{name}</h2>
       {meta && (
-        <div className="nf-type-secondary flex gap-4">
+        <div className="nf-type-secondary flex flex-wrap gap-x-4 gap-y-1">
           <span className="tabular-nums">{meta.arr} ARR</span>
           <span>
             Risk{" "}
@@ -141,9 +124,9 @@ function AccountDrawerBody({
           </section>
 
           <section className="mt-[30px] flex flex-1 flex-col">
-            <div className="flex items-baseline justify-between">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h4 className="nf-type-label font-semibold text-ink">Email draft</h4>
-              <div className="nf-type-secondary flex gap-3.5">
+              <div className="nf-type-secondary flex flex-wrap gap-3.5">
                 {toneLabels.map(({ id, label }) => (
                   <button
                     key={id}
@@ -171,7 +154,7 @@ function AccountDrawerBody({
                   transition={crossFade}
                   className="flex flex-1 flex-col"
                 >
-                  <div className="nf-email-preview">
+                  <div className="nf-email-preview mt-3.5">
                     <div className="nf-type-body mb-1.5 font-semibold text-ink">
                       {draft.subject}
                     </div>
@@ -182,12 +165,12 @@ function AccountDrawerBody({
                     ))}
                     <p className="mt-2">{draft.signoff}</p>
                   </div>
-                  <div className="nf-type-label mt-auto flex items-center justify-between pt-[18px]">
+                  <div className="nf-type-label mt-auto flex items-center justify-between gap-4 pt-[18px]">
                     <span>Copied, never sent</span>
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className="nf-type-body rounded-full bg-ink px-4 py-2 font-semibold text-white"
+                      className="nf-type-body shrink-0 rounded-full bg-ink px-4 py-2 font-semibold text-white"
                     >
                       {copied ? "Copied" : "Copy draft"}
                     </button>
@@ -208,11 +191,19 @@ export function AccountDrawer({
   reducedMotion,
 }: AccountDrawerProps) {
   const [shownId, setShownId] = useState(accountId);
+  const panelRef = useRef<HTMLElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wide = useMediaQuery("(min-width: 1024px)");
+
   if (accountId !== null && accountId !== shownId) {
     setShownId(accountId);
   }
   const displayId = shownId;
   const open = accountId !== null;
+
+  const slideTransition = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const };
 
   const crossFade = reducedMotion
     ? { duration: 0 }
@@ -220,50 +211,101 @@ export function AccountDrawer({
 
   useEffect(() => {
     if (!open) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "Tab" && panelRef.current) {
+        const nodes = [
+          ...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+        ].filter((el) => !el.hasAttribute("disabled"));
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  return (
-    <aside
-      className="flex h-full min-h-0 w-[376px] min-w-[376px] flex-col overflow-hidden border-l border-line bg-drawer"
-      aria-hidden={!open}
-      inert={!open}
-    >
-      {displayId ? (
-        <>
-          <div className="nf-type-secondary flex shrink-0 justify-between px-8 pt-[30px]">
-            <span>Account</span>
-            <button type="button" onClick={onClose} aria-label="Close account">
-              Close
-            </button>
-          </div>
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeBtn = panelRef.current?.querySelector<HTMLElement>("button");
+    closeBtn?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      returnFocusRef.current?.focus();
+    };
+  }, [open]);
 
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="px-8 pb-[30px]">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={displayId}
-                  initial={reducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={reducedMotion ? undefined : { opacity: 0 }}
-                  transition={crossFade}
-                  className="flex min-h-0 flex-col"
-                >
-                  <AccountDrawerBody
-                    key={displayId}
-                    accountId={displayId}
-                    reducedMotion={reducedMotion}
-                  />
-                </motion.div>
-              </AnimatePresence>
+  return (
+    <AnimatePresence>
+      {open && displayId ? (
+        <div className="fixed inset-0 z-[60] flex justify-end">
+          <motion.button
+            type="button"
+            key="scrim"
+            className="nf-drawer-scrim absolute inset-0"
+            aria-label="Close account drawer"
+            onClick={onClose}
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reducedMotion ? undefined : { opacity: 0 }}
+            transition={slideTransition}
+          />
+          <motion.aside
+            ref={panelRef}
+            key="panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Account details"
+            className={`relative z-[1] flex h-full min-h-0 flex-col overflow-hidden border-line bg-drawer shadow-[0_12px_40px_-12px_var(--shadow-ink-10)] ${
+              wide
+                ? "w-[480px] max-w-[100vw] border-l"
+                : "w-full max-w-none border-0"
+            }`}
+            initial={reducedMotion ? false : { x: wide ? 32 : "100%" }}
+            animate={{ x: 0 }}
+            exit={reducedMotion ? undefined : { x: wide ? 32 : "100%" }}
+            transition={slideTransition}
+          >
+            <div className="nf-type-secondary flex shrink-0 justify-between px-6 pt-6 sm:px-8 sm:pt-[30px]">
+              <span>Account</span>
+              <button type="button" onClick={onClose} aria-label="Close account">
+                Close
+              </button>
             </div>
-          </ScrollArea>
-        </>
+
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="px-6 pb-8 sm:px-8 sm:pb-[30px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={displayId}
+                    initial={reducedMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={reducedMotion ? undefined : { opacity: 0 }}
+                    transition={crossFade}
+                    className="flex min-h-0 flex-col"
+                  >
+                    <AccountDrawerBody
+                      accountId={displayId}
+                      reducedMotion={reducedMotion}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </ScrollArea>
+          </motion.aside>
+        </div>
       ) : null}
-    </aside>
+    </AnimatePresence>
   );
 }
