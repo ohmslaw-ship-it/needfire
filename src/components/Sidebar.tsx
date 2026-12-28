@@ -1,72 +1,67 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useBookSummary } from "@/lib/useBookSummary";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { IconAccounts, IconBrief, IconSettings } from "./NavIcons";
 import { NeedfireWordmark } from "./NeedfireWordmark";
 
 function NavLink({
   href,
-  children,
+  label,
   active,
-  compact,
+  icon,
   onNavigate,
+  compact,
 }: {
   href: string;
-  children: ReactNode;
+  label: string;
   active: boolean;
-  compact?: boolean;
+  icon: ReactNode;
   onNavigate?: () => void;
+  compact?: boolean;
 }) {
-  if (compact) {
-    return (
-      <Link
-        href={href}
-        aria-current={active ? "page" : undefined}
-        onClick={onNavigate}
-        className={`nf-type-body block py-2 font-medium transition-colors duration-200 ${
-          active ? "text-ink" : "text-muted hover:text-ink-2"
-        }`}
-      >
-        {children}
-      </Link>
-    );
-  }
-
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
-      className={`nf-type-body flex items-center gap-2 py-[7px] font-medium transition-colors duration-200 ${
-        active ? "text-ink" : "text-muted hover:text-ink-2"
+      className={`nf-nav-link ${active ? "nf-nav-link-active" : ""} ${
+        compact ? "nf-nav-link-compact" : ""
       }`}
     >
-      <span
-        className={`hidden h-1.5 w-1.5 shrink-0 rounded-full lg:inline-block ${
-          active ? "bg-ink" : "bg-transparent"
-        }`}
-        aria-hidden
-      />
-      {children}
+      {icon}
+      {label}
     </Link>
   );
 }
 
-function NavFooter({ className = "" }: { className?: string }) {
-  const { arrLabel, live } = useBookSummary();
+function CaseStudyLink({ className = "" }: { className?: string }) {
   return (
-    <div className={className}>
-      <div className="nf-type-secondary tabular-nums">{live.critical} critical</div>
-      <div className="nf-type-secondary tabular-nums">{arrLabel} at risk</div>
-      <Link
-        href="/case-study"
-        className="nf-type-secondary mt-3 block font-medium text-ink-2 transition-colors duration-200 hover:text-ink"
-      >
-        Read the case study
-      </Link>
+    <Link href="/case-study" className={`nf-sidebar-case ${className}`}>
+      Read the case study
+      <span aria-hidden>↗</span>
+    </Link>
+  );
+}
+
+function WorkspaceBlock() {
+  return (
+    <div className="nf-workspace-block">
+      <span className="nf-workspace-mark" aria-hidden>
+        L
+      </span>
+      <div>
+        <div className="nf-workspace-name">Ledgerly</div>
+        <div className="nf-workspace-sub">sample workspace</div>
+      </div>
     </div>
   );
 }
@@ -117,30 +112,43 @@ function MobileMenuSheet({
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className="absolute top-0 right-0 flex h-full w-[min(100%,320px)] flex-col border-l border-line bg-sheet px-6 py-6 shadow-[0_12px_40px_-12px_var(--shadow-ink-10)]"
+        className="nf-sidebar nf-sidebar-menu-sheet absolute top-0 right-0 flex h-full w-[min(100%,320px)] flex-col px-4 py-6"
       >
-        <div className="flex items-center justify-between gap-4">
-          <NeedfireWordmark size={22} />
+        <div className="flex items-center justify-between gap-4 px-2">
+          <NeedfireWordmark size={22} theme="light" />
           <button
             type="button"
-            className="nf-type-body font-medium text-muted"
+            className="text-sm font-medium text-[var(--sidebar-muted)]"
             onClick={onClose}
           >
             Close
           </button>
         </div>
-        <nav className="mt-8 flex flex-col gap-1">
-          <NavLink href="/" active={onBrief} compact onNavigate={onClose}>
-            Brief
-          </NavLink>
-          <NavLink href="/accounts" active={onAccounts} compact onNavigate={onClose}>
-            Accounts
-          </NavLink>
-          <NavLink href="/settings" active={onSettings} compact onNavigate={onClose}>
-            Settings
-          </NavLink>
+        <WorkspaceBlock />
+        <nav className="mt-2 flex flex-col gap-0.5">
+          <NavLink
+            href="/"
+            label="Brief"
+            active={onBrief}
+            icon={<IconBrief className="nf-nav-icon" />}
+            onNavigate={onClose}
+          />
+          <NavLink
+            href="/accounts"
+            label="Accounts"
+            active={onAccounts}
+            icon={<IconAccounts className="nf-nav-icon" />}
+            onNavigate={onClose}
+          />
+          <NavLink
+            href="/settings"
+            label="Settings"
+            active={onSettings}
+            icon={<IconSettings className="nf-nav-icon" />}
+            onNavigate={onClose}
+          />
         </nav>
-        <NavFooter className="mt-auto border-t border-line pt-6" />
+        <CaseStudyLink className="mt-auto" />
       </div>
     </div>
   );
@@ -163,51 +171,73 @@ export function Sidebar() {
 
   if (wideNav) {
     return (
-      <aside className="flex min-h-0 flex-col overflow-hidden border-r border-line px-[var(--nf-sidebar-x)] py-[var(--nf-sidebar-y)]">
-        <NeedfireWordmark size={26} />
-        <p className="nf-type-label mt-2">A Monday brief for SaaS founders</p>
-        <div className="nf-type-label mt-11 mb-2.5">Ledgerly · sample workspace</div>
+      <aside className="nf-sidebar flex min-h-0 flex-col overflow-hidden px-4 pb-7 pt-8">
+        <div className="px-2">
+          <NeedfireWordmark size={22} theme="light" />
+          <p className="nf-sidebar-tag mt-1.5">A Monday brief for SaaS founders</p>
+        </div>
+        <WorkspaceBlock />
         <nav className="flex flex-col gap-0.5">
-          <NavLink href="/" active={onBrief}>
-            Brief
-          </NavLink>
-          <NavLink href="/accounts" active={onAccounts}>
-            Accounts
-          </NavLink>
-          <NavLink href="/settings" active={onSettings}>
-            Settings
-          </NavLink>
+          <NavLink
+            href="/"
+            label="Brief"
+            active={onBrief}
+            icon={<IconBrief className="nf-nav-icon" />}
+          />
+          <NavLink
+            href="/accounts"
+            label="Accounts"
+            active={onAccounts}
+            icon={<IconAccounts className="nf-nav-icon" />}
+          />
+          <NavLink
+            href="/settings"
+            label="Settings"
+            active={onSettings}
+            icon={<IconSettings className="nf-nav-icon" />}
+          />
         </nav>
-        <NavFooter className="mt-auto" />
+        <CaseStudyLink className="mt-auto px-3" />
       </aside>
     );
   }
 
   return (
-  <>
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
-        <NeedfireWordmark size={22} className="shrink-0" />
+    <>
+      <header className="nf-sidebar nf-top-bar flex h-14 shrink-0 items-center justify-between gap-4 px-4 sm:px-6">
+        <NeedfireWordmark size={22} theme="light" className="shrink-0" />
         {compactNav ? (
           <button
             type="button"
-            className="nf-type-body font-medium text-ink"
+            className="text-[15px] font-medium text-[var(--sidebar-text)]"
             aria-expanded={menuOpen}
-            aria-controls="nf-mobile-nav"
             onClick={() => setMenuOpen(true)}
           >
             Menu
           </button>
         ) : (
-          <nav className="flex items-center gap-5">
-            <NavLink href="/" active={onBrief} compact>
-              Brief
-            </NavLink>
-            <NavLink href="/accounts" active={onAccounts} compact>
-              Accounts
-            </NavLink>
-            <NavLink href="/settings" active={onSettings} compact>
-              Settings
-            </NavLink>
+          <nav className="flex items-center gap-1">
+            <NavLink
+              href="/"
+              label="Brief"
+              active={onBrief}
+              compact
+              icon={<IconBrief className="nf-nav-icon" />}
+            />
+            <NavLink
+              href="/accounts"
+              label="Accounts"
+              active={onAccounts}
+              compact
+              icon={<IconAccounts className="nf-nav-icon" />}
+            />
+            <NavLink
+              href="/settings"
+              label="Settings"
+              active={onSettings}
+              compact
+              icon={<IconSettings className="nf-nav-icon" />}
+            />
           </nav>
         )}
       </header>

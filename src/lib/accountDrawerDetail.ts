@@ -4,7 +4,11 @@ import {
   type Tone,
   type AccountDrawerDetail,
 } from "@/data/sample";
-import { buildGeneratedDrawerDetail, type Account } from "@/data/accounts";
+import {
+  accountDraftContacts,
+  buildGeneratedDrawerDetail,
+  type Account,
+} from "@/data/accounts";
 
 export function resolveDrawerDetail(
   accountId: string,
@@ -36,7 +40,12 @@ export function draftForTone(
   return detail?.drafts[tone];
 }
 
-export function draftContactFirstName(draft: EmailDraft | undefined): string {
+export function draftContactLabel(
+  accountId: string,
+  draft: EmailDraft | undefined,
+): string {
+  const named = accountDraftContacts[accountId];
+  if (named) return named;
   if (!draft) return "there";
   const text = draft.paragraphs[0] ?? "";
   const hi = /^Hi\s+([^,—–-]+)/i.exec(text);

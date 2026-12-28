@@ -287,7 +287,8 @@ export function AccountsScreen() {
               rowMotion={rowMotion}
               showStatus
             />
-            <table className="nf-table-desktop nf-table-fixed w-full border-collapse">
+            <div className="nf-panel nf-table-desktop overflow-hidden">
+            <table className="nf-table-fixed w-full border-collapse">
               <colgroup>
                 <col style={{ width: "20%" }} />
                 <col style={{ width: "9%" }} />
@@ -447,6 +448,7 @@ export function AccountsScreen() {
                 })}
               </tbody>
             </table>
+            </div>
           </>
         )}
         </motion.section>

@@ -170,7 +170,7 @@ function AccountDrawerBody({
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className="nf-type-body shrink-0 rounded-full bg-ink px-4 py-2 font-semibold text-white"
+                      className="nf-btn-primary shrink-0 cursor-pointer"
                     >
                       {copied ? "Copied" : "Copy draft"}
                     </button>
@@ -267,7 +267,7 @@ export function AccountDrawer({
             role="dialog"
             aria-modal="true"
             aria-label="Account details"
-            className={`relative z-[1] flex h-full min-h-0 flex-col overflow-hidden border-line bg-drawer shadow-[0_12px_40px_-12px_var(--shadow-ink-10)] ${
+            className={`relative z-[1] flex h-full min-h-0 flex-col overflow-hidden border-[var(--hair)] bg-drawer shadow-[var(--shadow-card-lg)] ${
               wide
                 ? "w-[480px] max-w-[100vw] border-l"
                 : "w-full max-w-none border-0"

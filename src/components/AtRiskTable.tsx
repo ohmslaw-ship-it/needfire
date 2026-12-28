@@ -30,11 +30,8 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
       <div className="mb-2 flex items-baseline gap-2.5">
         <h2 className="nf-type-section">At risk</h2>
         <span className="nf-type-secondary">{totalLabel}</span>
-        <Link
-          href="/accounts"
-          className="nf-type-secondary ml-auto font-semibold text-ink-2 transition-colors duration-200 hover:text-ink"
-        >
-          View all
+        <Link href="/accounts" className="nf-view-all">
+          View all accounts
         </Link>
       </div>
       <AccountTableCards
@@ -45,7 +42,8 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
         showLastActive={false}
         showOwner
       />
-      <table className="nf-table-desktop nf-table-fixed w-full border-collapse">
+      <div className="nf-panel nf-table-desktop overflow-hidden">
+      <table className="nf-table-fixed w-full border-collapse">
         <colgroup>
           <col style={{ width: "26%" }} />
           <col style={{ width: "11%" }} />
@@ -54,8 +52,8 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
           <col style={{ width: "10%" }} />
           <col style={{ width: "10%" }} />
         </colgroup>
-        <thead>
-          <tr className="border-b border-line">
+        <thead className="nf-table-head">
+          <tr>
             <th className="nf-type-label nf-table-cell text-left font-medium">
               Company
             </th>
@@ -63,7 +61,7 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
               ARR
             </th>
             <th className="nf-type-label nf-table-cell pr-4 text-right font-medium">
-              Risk
+              Risk score
             </th>
             <th className="nf-type-label nf-table-cell text-left font-medium">
               Reason
@@ -92,7 +90,7 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
                     onSelect(row.id);
                   }
                 }}
-                className="group cursor-pointer border-b border-line last:border-b-0"
+                className="group cursor-pointer"
                 {...rowMotion(row.id, index)}
               >
                 <td
@@ -131,6 +129,7 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

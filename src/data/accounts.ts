@@ -24,6 +24,13 @@ export type Account = {
 
 export const accountsTotalCount = 186;
 
+/** Recipient shown on draft previews — the active contact, not departed champions. */
+export const accountDraftContacts: Partial<Record<string, string>> = {
+  "northshore-legal": "Rahul Mehta",
+  "kavya-logistics": "Sneha Iyer",
+  "brightline-clinics": "Dr. Anil Kulkarni",
+};
+
 function account(
   partial: Omit<Account, "status"> & { risk: number },
 ): Account {
@@ -692,10 +699,13 @@ export function buildGeneratedDrawerDetail(
   signOffName?: string,
 ): AccountDrawerDetail {
   const signoff = signOffName?.trim() || account.owner;
+  const contact =
+    accountDraftContacts[account.id] ??
+    (account.owner === "Meera" ? "there" : account.owner);
   const drafts: Record<Tone, EmailDraft> = {
-    warm: generatedDrafts(account, "warm", "there", signoff),
-    direct: generatedDrafts(account, "direct", "there", signoff),
-    executive: generatedDrafts(account, "executive", "there", signoff),
+    warm: generatedDrafts(account, "warm", contact, signoff),
+    direct: generatedDrafts(account, "direct", contact, signoff),
+    executive: generatedDrafts(account, "executive", contact, signoff),
   };
   return {
     id: account.id,

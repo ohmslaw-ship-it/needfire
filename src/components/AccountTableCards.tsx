@@ -33,7 +33,7 @@ export function AccountTableCards({
             type="button"
             aria-pressed={selected}
             onClick={() => onSelect(row.id)}
-            className={`w-full rounded-xl border border-line bg-card p-4 text-left shadow-[0_1px_2px_var(--shadow-ink-05)] ${tableCellClass(selected)}`}
+            className={`w-full rounded-[20px] bg-card p-4 text-left shadow-[var(--shadow-card)] ${tableCellClass(selected)}`}
             {...rowMotion(row.id, index)}
           >
             <div className="flex items-baseline justify-between gap-3">

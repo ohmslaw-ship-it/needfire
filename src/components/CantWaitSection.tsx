@@ -29,7 +29,7 @@ export function CantWaitSection({ selectedId, onSelect }: CantWaitSectionProps) 
 
   return (
     <section>
-      <h2 className="nf-type-section nf-cant-wait-heading">Can’t wait</h2>
+      <h2 className="nf-type-section">Can’t wait</h2>
       <div className="nf-cant-wait-grid mt-4">
         {cards.map((account) => (
           <CantWaitCard

@@ -5,11 +5,11 @@ import type { AccountStatus } from "@/data/accounts";
 import { useSettings } from "@/context/SettingsContext";
 import { useComputedAccountById } from "@/lib/useComputedAccounts";
 import {
-  draftContactFirstName,
+  draftContactLabel,
   draftForTone,
   resolveDrawerDetail,
 } from "@/lib/accountDrawerDetail";
-import { riskScoreClass } from "./RiskBar";
+import { cantWaitTopClass, cantWaitScoreClass } from "./RiskBar";
 
 export type CantWaitCardAccount = {
   id: string;
@@ -39,47 +39,46 @@ export function CantWaitCard({
     [account.id, signOffName, live],
   );
   const draft = draftForTone(detail, defaultTone);
-  const contact = draftContactFirstName(draft);
+  const contact = draftContactLabel(account.id, draft);
   const previewBody = draft?.paragraphs[0] ?? "";
+  const renewLabel = account.whenLabel.replace(/^Renews\s*/, "");
 
   return (
     <article
-      className={`rounded-[18px] bg-card p-5 pb-[18px] shadow-[0_1px_2px_var(--shadow-ink-05),0_8px_24px_-16px_var(--shadow-ink-16)] ${
-        selected ? "ring-1 ring-[var(--hair-strong)]" : ""
-      }`}
+      className={`nf-cant-wait-card ${selected ? "nf-cant-wait-card-selected" : ""}`}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="nf-type-body font-semibold">{account.name}</h3>
+      <div
+        className={`nf-cant-wait-top ${cantWaitTopClass(account.status)}`}
+      >
+        <div>
+          <h3 className="nf-cant-wait-name">{account.name}</h3>
+          <p className="nf-cant-wait-arr">{account.arr} ARR</p>
+        </div>
         <span
-          className={`nf-type-body tabular-nums font-semibold ${riskScoreClass(account.status)}`}
+          className={`nf-cant-wait-score ${cantWaitScoreClass(account.status)}`}
         >
           {account.score}
         </span>
       </div>
-      <div className="nf-type-figure my-2.5">{account.arr}</div>
-      <p className="nf-type-body text-ink-2">{account.reason}</p>
-      <p className="nf-type-secondary mt-[18px] tabular-nums">{account.whenLabel}</p>
+      <div className="nf-cant-wait-meta">
+        <span className="nf-cant-wait-reason">{account.reason}</span>
+        <span className="nf-cant-wait-renew">Renews {renewLabel}</span>
+      </div>
       {draft ? (
         <div className="nf-draft-preview">
           <p className="nf-draft-preview-meta">Draft · to {contact}</p>
           <p className="nf-draft-preview-subject">{draft.subject}</p>
           <p className="nf-draft-preview-body">{previewBody}</p>
-          <button
-            type="button"
-            className="nf-open-draft-btn mt-4"
-            onClick={onOpenDraft}
-          >
+          <button type="button" className="nf-open-draft-btn" onClick={onOpenDraft}>
             Open draft
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          className="nf-open-draft-btn mt-5"
-          onClick={onOpenDraft}
-        >
-          Open draft
-        </button>
+        <div className="nf-draft-preview">
+          <button type="button" className="nf-open-draft-btn" onClick={onOpenDraft}>
+            Open draft
+          </button>
+        </div>
       )}
     </article>
   );

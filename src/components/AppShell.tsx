@@ -40,7 +40,7 @@ export function AppShell({
     <div className="relative isolate box-border flex h-dvh max-h-dvh w-full max-w-none flex-col overflow-hidden p-[var(--nf-shell-margin)]">
       <Sheet>
         <Sidebar />
-        <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+        <main className="nf-main-canvas flex min-h-0 min-w-0 flex-col overflow-hidden">
           {fixedHeader != null ? (
             <div className="shrink-0 px-[var(--nf-pad-x)] pt-[var(--nf-pad-top)]">
               <ContentColumn maxWidth={contentMaxWidth}>

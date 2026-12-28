@@ -11,6 +11,18 @@ export function riskScoreClass(status: AccountStatus): string {
   }
 }
 
+export function cantWaitTopClass(status: AccountStatus): string {
+  return status === "critical"
+    ? "nf-cant-wait-top-critical"
+    : "nf-cant-wait-top-watch";
+}
+
+export function cantWaitScoreClass(status: AccountStatus): string {
+  return status === "critical"
+    ? "nf-cant-wait-score-critical"
+    : "nf-cant-wait-score-watch";
+}
+
 export function tableCellClass(selected: boolean) {
   return [
     "nf-table-row-hover",
