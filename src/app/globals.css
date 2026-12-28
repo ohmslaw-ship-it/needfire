@@ -1,21 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --line: rgba(22, 24, 29, 0.09);
+  --bg: #eceae6;
+  --frame: rgba(22, 24, 29, 0.06);
+  --surface: #faf9f7;
+  --surface-2: #ffffff;
+  --hair: rgba(22, 24, 29, 0.09);
+  --ink: #16181d;
+  --muted: #585c65;
+  --faint: #8a8e96;
+  --accent: #d9461f;
+  --accent-ink: #ffffff;
+  --risk-high: #d9461f;
+  --risk-mid: #3c4048;
+  --risk-low: rgba(22, 24, 29, 0.2);
+  --drawer-surface: rgba(255, 255, 255, 0.72);
+  --scrim: rgba(0, 0, 0, 0.24);
+  --ink-hover-fill: rgba(22, 24, 29, 0.03);
+  --ink-selected-fill: rgba(22, 24, 29, 0.05);
+  --hair-strong: rgba(22, 24, 29, 0.12);
+  --hair-faint: rgba(22, 24, 29, 0.08);
+  --hair-input: rgba(22, 24, 29, 0.22);
+  --hair-status-watch: rgba(22, 24, 29, 0.45);
+  --shadow-ink-04: rgba(22, 24, 29, 0.04);
+  --shadow-ink-05: rgba(20, 24, 30, 0.05);
+  --shadow-ink-10: rgba(22, 24, 29, 0.1);
+  --shadow-ink-14: rgba(22, 24, 29, 0.14);
+  --shadow-ink-16: rgba(22, 24, 29, 0.16);
+  --shadow-ink-24: rgba(22, 24, 29, 0.24);
+  --accent-wash: rgba(217, 70, 31, 0.06);
+  --scrollbar-thumb: rgba(22, 24, 29, 0.18);
+
   --nf-shell-margin: clamp(16px, 2vw, 32px);
   --nf-shell-radius: 28px;
-  --nf-canvas: #eceae6;
-  --nf-sheet-border: rgba(22, 24, 29, 0.06);
 
-  /*
-    Type and spacing hold their current size through 1680px, then ease up
-    about 8% by 1920px. Body never drops below 14px.
-  */
   --nf-size-page-title: clamp(
     40px,
     calc(40px + 3.2px * (100vw - 1680px) / 240px),
     43.2px
   );
+  --nf-size-greeting: clamp(32px, 6vw, 48px);
   --nf-size-drawer-title: clamp(
     28px,
     calc(28px + 2.24px * (100vw - 1680px) / 240px),
@@ -25,6 +49,11 @@
     36px,
     calc(36px + 2.88px * (100vw - 1680px) / 240px),
     38.88px
+  );
+  --nf-size-kpi-primary: clamp(
+    42px,
+    calc(42px + 3.36px * (100vw - 1680px) / 240px),
+    45.36px
   );
   --nf-size-section: clamp(
     15px,
@@ -42,9 +71,9 @@
     14.04px
   );
   --nf-size-label: clamp(
-    12px,
-    calc(12px + 0.96px * (100vw - 1680px) / 240px),
-    12.96px
+    13px,
+    calc(13px + 0.96px * (100vw - 1680px) / 240px),
+    13.96px
   );
   --nf-lh-page-title: 1.1;
   --nf-lh-body: 1.5;
@@ -53,28 +82,54 @@
     calc(15px + 1.2px * (100vw - 1680px) / 240px),
     16.2px
   );
-  --nf-pad-x: clamp(44px, calc(44px + 3.52px * (100vw - 1680px) / 240px), 47.52px);
-  --nf-pad-top: clamp(38px, calc(38px + 3.04px * (100vw - 1680px) / 240px), 41.04px);
-  --nf-pad-bottom: clamp(
-    44px,
-    calc(44px + 3.52px * (100vw - 1680px) / 240px),
-    47.52px
-  );
-  --nf-sidebar-x: clamp(24px, calc(24px + 1.92px * (100vw - 1680px) / 240px), 25.92px);
-  --nf-sidebar-y: clamp(30px, calc(30px + 2.4px * (100vw - 1680px) / 240px), 32.4px);
-  --nf-section-gap: clamp(48px, calc(48px + 3.84px * (100vw - 1680px) / 240px), 51.84px);
+  --nf-pad-x: 16px;
+  --nf-pad-top: 16px;
+  --nf-pad-bottom: 24px;
+  --nf-sidebar-x: 24px;
+  --nf-sidebar-y: 30px;
+  --nf-section-gap: clamp(36px, calc(36px + 3.84px * (100vw - 1680px) / 240px), 51.84px);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --nf-pad-x: 24px;
+    --nf-pad-top: 24px;
+    --nf-pad-bottom: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nf-pad-x: 40px;
+    --nf-pad-top: 38px;
+    --nf-pad-bottom: 44px;
+    --nf-sidebar-x: clamp(24px, calc(24px + 1.92px * (100vw - 1680px) / 240px), 25.92px);
+    --nf-sidebar-y: clamp(30px, calc(30px + 2.4px * (100vw - 1680px) / 240px), 32.4px);
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --nf-shell-margin: 0;
+    --nf-shell-radius: 0;
+  }
 }
 
 @theme inline {
-  --color-paper: #eceae6;
-  --color-ink: #16181d;
-  --color-ink-2: #3c4048;
-  --color-ink-3: #585c65;
-  --color-line: var(--line);
-  --color-ember: #d9461f;
-  --color-sheet: #faf9f7;
-  --color-drawer: rgba(255, 255, 255, 0.72);
-  --color-card: #ffffff;
+  --color-paper: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--risk-mid);
+  --color-ink-3: var(--muted);
+  --color-line: var(--hair);
+  --color-ember: var(--accent);
+  --color-sheet: var(--surface);
+  --color-drawer: var(--drawer-surface);
+  --color-card: var(--surface-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-risk-high: var(--risk-high);
+  --color-risk-mid: var(--risk-mid);
+  --color-risk-low: var(--risk-low);
+  --color-faint: var(--faint);
   --font-display: var(--font-display), ui-serif, Georgia, serif;
   --font-body: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
@@ -96,8 +151,8 @@
     max-height: 100dvh;
     overflow: hidden;
     scrollbar-width: none;
-    background: #eceae6;
-    color: #16181d;
+    background: var(--bg);
+    color: var(--ink);
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     font-size: var(--nf-size-body);
     line-height: var(--nf-lh-body);
@@ -124,7 +179,8 @@
   }
 
   .nf-email-preview {
-    @apply rounded-[14px] bg-card text-ink-2 shadow-[0_1px_2px_rgba(20,24,30,0.05)];
+    @apply rounded-[14px] bg-card text-ink-2;
+    box-shadow: 0 1px 2px var(--shadow-ink-05);
     font-size: var(--nf-size-body);
     line-height: var(--nf-lh-body);
     padding: 16px 18px;
@@ -149,7 +205,7 @@
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #d9461f;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
@@ -164,8 +220,17 @@
     font-variation-settings: "SOFT" 100, "opsz" 72;
   }
 
-  .nf-type-drawer-title {
+  .nf-type-greeting {
     font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-size: var(--nf-size-greeting);
+    line-height: var(--nf-lh-page-title);
+    font-weight: 350;
+    letter-spacing: -0.025em;
+    font-variation-settings: "SOFT" 100, "opsz" 72;
+  }
+
+  .nf-type-drawer-title {
+    font-family: var(--font-display);
     font-size: var(--nf-size-drawer-title);
     line-height: var(--nf-lh-page-title);
     font-weight: 350;
@@ -176,6 +241,16 @@
   .nf-type-kpi {
     font-family: var(--font-display), ui-serif, Georgia, serif;
     font-size: var(--nf-size-kpi);
+    line-height: var(--nf-lh-page-title);
+    font-weight: 350;
+    letter-spacing: -0.01em;
+    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .nf-type-kpi-primary {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-size: var(--nf-size-kpi-primary);
     line-height: var(--nf-lh-page-title);
     font-weight: 350;
     letter-spacing: -0.01em;
@@ -208,13 +283,25 @@
   .nf-type-secondary {
     font-size: var(--nf-size-secondary);
     line-height: var(--nf-lh-body);
-    color: #585c65;
+    color: var(--muted);
   }
 
   .nf-type-label {
     font-size: var(--nf-size-label);
     line-height: var(--nf-lh-body);
-    color: #585c65;
+    color: var(--muted);
+  }
+
+  .nf-risk-score-critical {
+    color: var(--risk-high);
+  }
+
+  .nf-risk-score-watch {
+    color: var(--risk-mid);
+  }
+
+  .nf-risk-score-healthy {
+    color: var(--muted);
   }
 
   .nf-table-cell {
@@ -227,7 +314,7 @@
   }
 
   .nf-table-head th {
-    box-shadow: 0 1px 0 var(--line);
+    box-shadow: 0 1px 0 var(--hair);
   }
 
   .nf-table-fixed {
@@ -264,6 +351,20 @@
     border-bottom-right-radius: 8px;
   }
 
+  .nf-table-mobile-card {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .nf-table-desktop {
+      display: none;
+    }
+
+    .nf-table-mobile-card {
+      display: flex;
+    }
+  }
+
   .nf-accounts-search {
     display: flex;
     align-items: center;
@@ -276,18 +377,18 @@
     height: 36px;
     width: 100%;
     border: 0;
-    border-bottom: 1px solid rgba(22, 24, 29, 0.12);
+    border-bottom: 1px solid var(--hair-strong);
     background: transparent;
     padding: 0;
-    color: #16181d;
+    color: var(--ink);
   }
 
   .nf-accounts-search-input::placeholder {
-    color: #8a8e96;
+    color: var(--faint);
   }
 
   .nf-accounts-search-input:focus {
-    border-bottom-color: #16181d;
+    border-bottom-color: var(--ink);
     outline: none;
   }
 
@@ -296,11 +397,10 @@
   }
 
   .nf-sheet {
-    transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .nf-risk-fill {
-    animation: nf-risk-grow 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-color: var(--frame);
+    box-shadow:
+      0 1px 2px var(--shadow-ink-04),
+      0 12px 40px -12px var(--shadow-ink-10);
   }
 
   .nf-case-study-h2 {
@@ -315,40 +415,77 @@
     margin-top: 56px;
   }
 
-  .nf-draft-link {
+  .nf-case-study-hero {
+    margin-top: 32px;
+    margin-bottom: 40px;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--hair);
+    background: var(--surface-2);
+    box-shadow:
+      0 1px 2px var(--shadow-ink-04),
+      0 12px 32px -12px var(--shadow-ink-10);
+  }
+
+  .nf-open-draft-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    padding: 10px 16px;
     font-size: var(--nf-size-body);
     font-weight: 600;
-    color: #3c4048;
-    background-image: linear-gradient(#d9461f, #d9461f);
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 0% 1.5px;
-    padding-bottom: 1px;
-    transition: background-size 180ms ease;
+    background: var(--accent);
+    color: var(--accent-ink);
+    transition: opacity 180ms ease;
   }
 
-  .group:hover .nf-draft-link,
-  .group:focus-visible .nf-draft-link {
-    background-size: 100% 1.5px;
+  .nf-open-draft-btn:hover {
+    opacity: 0.92;
   }
-}
 
-@keyframes nf-risk-grow {
-  from {
-    width: 0;
+  .nf-draft-preview {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .nf-draft-preview-subject {
+    font-size: var(--nf-size-body);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .nf-draft-preview-body {
+    font-size: var(--nf-size-secondary);
+    line-height: var(--nf-lh-body);
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .nf-drawer-scrim {
+    background: var(--scrim);
+  }
+
+  .nf-table-row-hover {
+    @apply nf-table-cell transition-colors duration-150;
+  }
+
+  .nf-table-row-hover:hover,
+  .group:hover .nf-table-row-hover {
+    background: var(--ink-hover-fill);
+  }
+
+  .nf-table-row-selected {
+    background: var(--ink-selected-fill);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nf-sheet,
-  .nf-risk-fill,
-  .nf-draft-link {
-    animation: none;
+  .nf-open-draft-btn {
     transition: none;
-  }
-
-  .group:hover .nf-draft-link,
-  .group:focus-visible .nf-draft-link {
-    background-size: 100% 1.5px;
   }
 }

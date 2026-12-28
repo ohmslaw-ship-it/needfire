@@ -10,7 +10,7 @@ import {
 } from "react";
 
 const THUMB_MIN = 32;
-const THUMB_COLOR = "rgba(22,24,29,0.18)";
+const THUMB_COLOR = "var(--scrollbar-thumb)";
 const FADE_OUT_MS = 800;
 const FADE_IN_MS = 150;
 

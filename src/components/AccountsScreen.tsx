@@ -90,8 +90,8 @@ function StatusCell({
     status === "critical"
       ? "bg-ember"
       : status === "watch"
-        ? "bg-[rgba(22,24,29,0.45)]"
-        : "bg-[rgba(22,24,29,0.22)]";
+        ? "bg-[var(--hair-status-watch)]"
+        : "bg-[var(--hair-input)]";
   const textClass =
     status === "critical" ? "text-ember font-medium" : "text-ink-3";
 
@@ -125,7 +125,7 @@ function SearchIcon() {
       viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0 text-[#585C65]"
+      className="shrink-0 text-muted"
       aria-hidden
     >
       <path
