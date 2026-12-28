@@ -5,7 +5,8 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useComputedAccounts } from "@/lib/useComputedAccounts";
 import { useRowIntro } from "@/lib/useRowIntro";
-import { RiskBar, tableCellClass } from "./RiskBar";
+import { riskScoreClass, tableCellClass } from "./RiskBar";
+import { AccountTableCards } from "./AccountTableCards";
 
 type AtRiskTableProps = {
   selectedId: string | null;
@@ -36,15 +37,22 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
           View all
         </Link>
       </div>
-      <table className="nf-table-fixed w-full border-collapse">
+      <AccountTableCards
+        rows={rows}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        rowMotion={rowMotion}
+        showLastActive={false}
+        showOwner
+      />
+      <table className="nf-table-desktop nf-table-fixed w-full border-collapse">
         <colgroup>
-          <col style={{ width: "28%" }} />
+          <col style={{ width: "26%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "9%" }} />
+          <col style={{ width: "34%" }} />
           <col style={{ width: "10%" }} />
-          <col style={{ width: "5%" }} />
-          <col style={{ width: "7%" }} />
-          <col style={{ width: "35%" }} />
           <col style={{ width: "10%" }} />
-          <col style={{ width: "5%" }} />
         </colgroup>
         <thead>
           <tr className="border-b border-line">
@@ -57,7 +65,6 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
             <th className="nf-type-label nf-table-cell pr-4 text-right font-medium">
               Risk
             </th>
-            <th className="nf-type-label nf-table-cell font-medium"> </th>
             <th className="nf-type-label nf-table-cell text-left font-medium">
               Reason
             </th>
@@ -99,12 +106,9 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
                   {row.arr}
                 </td>
                 <td
-                  className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right ${rowWeight} ${tableCellClass(selected)}`}
+                  className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right font-semibold ${riskScoreClass(row.status)} ${tableCellClass(selected)}`}
                 >
                   {row.risk}
-                </td>
-                <td className={tableCellClass(selected)}>
-                  <RiskBar risk={row.risk} status={row.status} />
                 </td>
                 <td
                   className={`nf-type-body nf-table-cell-reason text-ink-3 ${rowWeight} ${tableCellClass(selected)}`}

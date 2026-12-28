@@ -117,7 +117,7 @@ function MobileMenuSheet({
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className="absolute top-0 right-0 flex h-full w-[min(100%,320px)] flex-col border-l border-line bg-surface px-6 py-6 shadow-[0_12px_40px_-12px_var(--shadow-ink-10)]"
+        className="absolute top-0 right-0 flex h-full w-[min(100%,320px)] flex-col border-l border-line bg-sheet px-6 py-6 shadow-[0_12px_40px_-12px_var(--shadow-ink-10)]"
       >
         <div className="flex items-center justify-between gap-4">
           <NeedfireWordmark size={22} />

@@ -31,7 +31,6 @@ export function BriefScreen() {
           <BriefHeader />
         </motion.div>
       }
-      drawerOpen={selectedId !== null}
       drawer={
         <AccountDrawer
           accountId={selectedId}
