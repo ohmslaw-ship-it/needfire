@@ -870,6 +870,145 @@
   .nf-table-row-selected {
     background: var(--ink-selected-fill);
   }
+
+  .nf-settings-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nf-settings-form {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .nf-settings-preview {
+    background: var(--surface-2);
+    border: 1px solid var(--hair);
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .nf-settings-preview--sticky {
+    display: none;
+  }
+
+  .nf-settings-preview--inline {
+    display: block;
+  }
+
+  @media (min-width: 1280px) {
+    .nf-settings-layout {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 48px;
+    }
+
+    .nf-settings-form {
+      flex: 1 1 640px;
+      min-width: 0;
+    }
+
+    .nf-settings-preview--sticky {
+      display: block;
+      position: sticky;
+      top: 32px;
+      flex: 0 0 360px;
+      width: 360px;
+    }
+
+    .nf-settings-preview--inline {
+      display: none;
+    }
+  }
+
+  .nf-threshold-bar {
+    position: relative;
+    height: 28px;
+    margin-top: 4px;
+  }
+
+  .nf-threshold-bar-track {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 8px;
+    transform: translateY(-50%);
+    border-radius: 12px;
+    border: 1px solid var(--hair);
+  }
+
+  .nf-threshold-range {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .nf-threshold-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    background: #fff;
+    cursor: grab;
+  }
+
+  .nf-threshold-range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    background: #fff;
+    cursor: grab;
+  }
+
+  .nf-threshold-range::-webkit-slider-runnable-track {
+    height: 8px;
+    background: transparent;
+  }
+
+  .nf-threshold-range::-moz-range-track {
+    height: 8px;
+    background: transparent;
+  }
+
+  .nf-threshold-range-critical {
+    z-index: 2;
+  }
+
+  .nf-threshold-range-watch {
+    z-index: 1;
+  }
+
+  .nf-threshold-bar-labels {
+    position: relative;
+    height: 32px;
+    margin-top: 8px;
+  }
+
+  .nf-threshold-bar-labels span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-threshold-range::-webkit-slider-thumb,
+  .nf-threshold-range::-moz-range-thumb {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

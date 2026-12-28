@@ -1,4 +1,4 @@
-import type { Account } from "@/data/accounts";
+import type { Account, AccountStatus } from "@/data/accounts";
 import {
   computeAccountRisk,
   DEFAULT_THRESHOLDS,
@@ -29,6 +29,52 @@ export function scoreAccounts(
     const status = statusFromRisk(risk, thresholds);
     return { ...base, risk, status };
   });
+}
+
+export type AccountScoreMove = {
+  id: string;
+  name: string;
+  oldRisk: number;
+  newRisk: number;
+  oldStatus: AccountStatus;
+  newStatus: AccountStatus;
+  delta: number;
+};
+
+/** Accounts whose score or tier changed vs a baseline scoring config. */
+export function accountScoreMoves(
+  accounts: readonly Account[],
+  baselineWeights: SignalWeights,
+  baselineThresholds: RiskThresholds,
+  currentWeights: SignalWeights,
+  currentThresholds: RiskThresholds,
+): AccountScoreMove[] {
+  const baseline = scoreAccounts(
+    accounts,
+    baselineWeights,
+    baselineThresholds,
+  );
+  const current = scoreAccounts(accounts, currentWeights, currentThresholds);
+  const currentById = new Map(current.map((a) => [a.id, a]));
+  const moves: AccountScoreMove[] = [];
+
+  for (const prev of baseline) {
+    const next = currentById.get(prev.id);
+    if (!next) continue;
+    if (prev.risk === next.risk && prev.status === next.status) continue;
+    moves.push({
+      id: prev.id,
+      name: prev.name,
+      oldRisk: prev.risk,
+      newRisk: next.risk,
+      oldStatus: prev.status,
+      newStatus: next.status,
+      delta: next.risk - prev.risk,
+    });
+  }
+
+  moves.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  return moves;
 }
 
 export function snapshotBook(accounts: readonly Account[]): BookSnapshot {
