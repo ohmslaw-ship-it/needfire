@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useComputedAccounts } from "@/lib/useComputedAccounts";
 import { useRowIntro } from "@/lib/useRowIntro";
+import { buildAccountDisplayRows } from "@/lib/accountsDisplay";
 import { riskScoreClass, tableCellClass } from "./RiskBar";
 import { AccountTableCards } from "./AccountTableCards";
 
@@ -17,12 +18,16 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
   const accounts = useComputedAccounts();
   const rowMotion = useRowIntro();
 
-  const { rows, totalLabel } = useMemo(() => {
+  const { rows, displayRows, totalLabel } = useMemo(() => {
     const atRisk = accounts.filter((a) => a.status !== "healthy");
     const rows = [...accounts]
       .sort((a, b) => b.risk - a.risk)
       .slice(0, 6);
-    return { rows, totalLabel: `${rows.length} of ${atRisk.length}` };
+    return {
+      rows,
+      displayRows: buildAccountDisplayRows(rows, false),
+      totalLabel: `${rows.length} of ${atRisk.length}`,
+    };
   }, [accounts]);
 
   return (
@@ -35,12 +40,11 @@ export function AtRiskTable({ selectedId, onSelect }: AtRiskTableProps) {
         </Link>
       </div>
       <AccountTableCards
-        rows={rows}
+        displayRows={displayRows}
         selectedId={selectedId}
         onSelect={onSelect}
         rowMotion={rowMotion}
         showLastActive={false}
-        showOwner
       />
       <div className="nf-panel nf-table-desktop overflow-hidden">
       <table className="nf-table-fixed w-full border-collapse">

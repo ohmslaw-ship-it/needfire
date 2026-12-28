@@ -31,3 +31,12 @@ export function tableCellClass(selected: boolean) {
     .filter(Boolean)
     .join(" ");
 }
+
+export function accountsRowCellClass(selected: boolean) {
+  return [
+    "nf-accounts-row-cell",
+    selected ? "nf-table-row-selected" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}

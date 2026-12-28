@@ -7,13 +7,19 @@ import {
   type Account,
   type AccountStatus,
 } from "@/data/accounts";
+import {
+  buildAccountDisplayRows,
+  shouldGroupAccountsByTier,
+  tierHeadingLabel,
+} from "@/lib/accountsDisplay";
+import { useComputedAccounts } from "@/lib/useComputedAccounts";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { useBookSummary } from "@/lib/useBookSummary";
 import { useRowIntro } from "@/lib/useRowIntro";
 import { AccountDrawer } from "./AccountDrawer";
+import { AccountRenewalCell } from "./AccountRenewalCell";
 import { AccountTableCards } from "./AccountTableCards";
 import { DashboardMain } from "./AppShell";
-import { riskScoreClass, tableCellClass } from "./RiskBar";
+import { accountsRowCellClass, riskScoreClass } from "./RiskBar";
 
 type StatusFilter = "all" | AccountStatus;
 type SortKey = "risk" | "arr" | "renewal" | "lastActive";
@@ -73,37 +79,11 @@ function compareAccounts(a: Account, b: Account, key: SortKey, dir: SortDir) {
   return dir === "asc" ? cmp : -cmp;
 }
 
-function StatusCell({ status }: { status: AccountStatus }) {
-  const label =
-    status === "critical"
-      ? "Critical"
-      : status === "watch"
-        ? "Watch"
-        : "Healthy";
-  const dotClass =
-    status === "critical"
-      ? "bg-risk-high"
-      : status === "watch"
-        ? "bg-[var(--hair-status-watch)]"
-        : "bg-[var(--hair-input)]";
-  const textClass =
-    status === "critical" ? "font-medium text-risk-high" : "text-ink-3";
-
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
-      <span className={`nf-type-body whitespace-nowrap ${textClass}`}>
-        {label}
-      </span>
-    </span>
-  );
-}
-
 function SearchIcon() {
   return (
     <svg
-      width="16"
-      height="16"
+      width={16}
+      height={16}
       viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -136,7 +116,7 @@ function SortArrow({ active, dir }: { active: boolean; dir: SortDir }) {
 
 export function AccountsScreen() {
   const reducedMotion = usePrefersReducedMotion();
-  const { accounts: allAccounts, sentence } = useBookSummary();
+  const allAccounts = useComputedAccounts();
   const rowMotion = useRowIntro();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -157,6 +137,12 @@ export function AccountsScreen() {
     }
     return [...rows].sort((a, b) => compareAccounts(a, b, sortKey, sortDir));
   }, [allAccounts, search, statusFilter, sortKey, sortDir]);
+
+  const grouped = shouldGroupAccountsByTier(sortKey, statusFilter);
+  const displayRows = useMemo(
+    () => buildAccountDisplayRows(filtered, grouped),
+    [filtered, grouped],
+  );
 
   function toggleColumnSort(key: SortKey) {
     if (sortKey === key) {
@@ -183,6 +169,68 @@ export function AccountsScreen() {
     }`;
   }
 
+  function openRow(id: string) {
+    setSelectedId(id);
+  }
+
+  function renderDataRow(row: Account, index: number) {
+    const selected = selectedId === row.id;
+    const rowWeight = selected ? "font-semibold" : "font-medium";
+    const cell = accountsRowCellClass(selected);
+
+    return (
+      <motion.tr
+        key={row.id}
+        tabIndex={0}
+        aria-selected={selected}
+        onClick={() => openRow(row.id)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openRow(row.id);
+          }
+        }}
+        className="nf-accounts-data-row group cursor-pointer border-b border-line last:border-b-0"
+        {...rowMotion(row.id, index)}
+      >
+        <td className={`nf-type-body whitespace-nowrap ${rowWeight} ${cell}`}>
+          {row.name}
+        </td>
+        <td
+          className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right ${rowWeight} ${cell}`}
+        >
+          {row.arr}
+        </td>
+        <td
+          className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right font-semibold ${riskScoreClass(row.status)} ${cell}`}
+        >
+          {row.risk}
+        </td>
+        <td
+          className={`nf-type-body nf-table-cell-reason text-ink-3 ${rowWeight} ${cell}`}
+          title={row.reason}
+        >
+          {row.reason}
+        </td>
+        <td
+          className={`nf-type-body nf-table-cell-inset tabular-nums whitespace-nowrap text-ink-3 ${rowWeight} ${cell}`}
+        >
+          {row.lastActive}
+        </td>
+        <td
+          className={`nf-table-cell-inset tabular-nums whitespace-nowrap pr-[8px] ${cell}`}
+        >
+          <AccountRenewalCell account={row} />
+        </td>
+        <td
+          className={`nf-type-body whitespace-nowrap text-ink-3 ${rowWeight} ${cell}`}
+        >
+          {row.owner}
+        </td>
+      </motion.tr>
+    );
+  }
+
   return (
     <DashboardMain
       drawer={
@@ -194,21 +242,15 @@ export function AccountsScreen() {
       }
     >
       <div className="w-full min-w-0">
-        <motion.header {...rise(reducedMotion, 0)} className="pb-4">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="nf-type-page-title">Accounts</h1>
-            <span className="nf-type-secondary">
-              {accountsTotalCount} accounts
-            </span>
-          </div>
-          <p className="nf-type-body mt-3 text-ink-2">{sentence}</p>
-          <p className="nf-type-secondary mt-1.5">
-            Showing {allAccounts.length} of {accountsTotalCount} in demo
+        <motion.header {...rise(reducedMotion, 0)} className="pb-5">
+          <h1 className="nf-type-page-title">Accounts</h1>
+          <p className="nf-type-body mt-2 text-muted">
+            {accountsTotalCount} accounts · showing {allAccounts.length} in demo
           </p>
         </motion.header>
 
         <motion.div
-          className="flex flex-wrap items-center gap-x-6 gap-y-4 pb-6"
+          className="nf-accounts-toolbar pb-6"
           {...rise(reducedMotion, 0.15)}
         >
           <label className="nf-accounts-search nf-type-body">
@@ -223,234 +265,180 @@ export function AccountsScreen() {
             />
           </label>
 
-          <div className="ml-auto flex flex-wrap items-center gap-x-8 gap-y-3">
-            <div
-              className="nf-type-secondary flex flex-wrap items-center gap-1"
-              role="tablist"
-              aria-label="Filter by status"
-            >
-              {statusFilterLabels.map(({ id, label }) => {
-                const active = statusFilter === id;
-                const count = counts[id];
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setStatusFilter(id)}
-                    className={`rounded-sm px-2 py-1 transition-colors duration-200 ${
-                      active
-                        ? "nf-type-body font-semibold text-ink"
-                        : "hover:text-ink-2"
-                    }`}
-                  >
-                    {label}
-                    <span className="ml-1 tabular-nums">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <label className="nf-type-secondary flex items-center gap-2">
-              <span>Sort</span>
-              <select
-                value={sortKey}
-                onChange={(e) => {
-                  const key = e.target.value as SortKey;
-                  setSortKey(key);
-                  setSortDir(key === "risk" || key === "arr" ? "desc" : "asc");
-                }}
-                className="nf-type-body cursor-pointer border-0 bg-transparent py-1 font-medium text-ink"
-              >
-                {sortOptions.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div
+            className="nf-accounts-segments"
+            role="tablist"
+            aria-label="Filter by status"
+          >
+            {statusFilterLabels.map(({ id, label }) => {
+              const active = statusFilter === id;
+              const count = counts[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-active={active ? "true" : "false"}
+                  onClick={() => setStatusFilter(id)}
+                  className="nf-accounts-segment"
+                >
+                  {label}
+                  <span className="nf-accounts-segment-count"> {count}</span>
+                </button>
+              );
+            })}
           </div>
+
+          <label className="nf-accounts-sort nf-type-secondary flex items-center gap-2">
+            <span>Sort</span>
+            <select
+              value={sortKey}
+              onChange={(e) => {
+                const key = e.target.value as SortKey;
+                setSortKey(key);
+                setSortDir(key === "risk" || key === "arr" ? "desc" : "asc");
+              }}
+              className="nf-type-body cursor-pointer border-0 bg-transparent py-1 font-medium text-ink"
+            >
+              {sortOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </motion.div>
 
         <motion.section className="min-h-0 w-full" {...rise(reducedMotion, 0.25)}>
-        {filtered.length === 0 ? (
-          <p className="nf-type-secondary py-8">
-            No accounts match your search.
-          </p>
-        ) : (
-          <>
-            <AccountTableCards
-              rows={filtered}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              rowMotion={rowMotion}
-              showStatus
-            />
-            <div className="nf-panel nf-table-desktop overflow-hidden">
-            <table className="nf-table-fixed w-full border-collapse">
-              <colgroup>
-                <col style={{ width: "20%" }} />
-                <col style={{ width: "9%" }} />
-                <col style={{ width: "8%" }} />
-                <col style={{ width: "11%" }} />
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "10%" }} />
-              </colgroup>
-              <thead className="nf-table-head">
-                <tr>
-                  <th className="nf-type-label nf-table-cell text-left font-medium">
-                    Company
-                  </th>
-                  <th
-                    className={`${thClass("arr")} pr-4 text-right`}
-                    tabIndex={0}
-                    aria-sort={
-                      sortKey === "arr"
-                        ? sortDir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                    }
-                    onClick={() => toggleColumnSort("arr")}
-                    onKeyDown={onSortKey("arr")}
-                  >
-                    ARR
-                    <SortArrow active={sortKey === "arr"} dir={sortDir} />
-                  </th>
-                  <th
-                    className={`${thClass("risk")} pr-4 text-right`}
-                    tabIndex={0}
-                    aria-sort={
-                      sortKey === "risk"
-                        ? sortDir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                    }
-                    onClick={() => toggleColumnSort("risk")}
-                    onKeyDown={onSortKey("risk")}
-                  >
-                    Risk
-                    <SortArrow active={sortKey === "risk"} dir={sortDir} />
-                  </th>
-                  <th className="nf-type-label nf-table-cell nf-table-cell-inset text-left font-medium">
-                    Status
-                  </th>
-                  <th className="nf-type-label nf-table-cell text-left font-medium">
-                    Reason
-                  </th>
-                  <th
-                    className={`${thClass("lastActive")} nf-table-cell-inset`}
-                    tabIndex={0}
-                    aria-sort={
-                      sortKey === "lastActive"
-                        ? sortDir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                    }
-                    onClick={() => toggleColumnSort("lastActive")}
-                    onKeyDown={onSortKey("lastActive")}
-                  >
-                    Last active
-                    <SortArrow
-                      active={sortKey === "lastActive"}
-                      dir={sortDir}
-                    />
-                  </th>
-                  <th
-                    className={`${thClass("renewal")} nf-table-cell-inset whitespace-nowrap pr-[8px]`}
-                    tabIndex={0}
-                    aria-sort={
-                      sortKey === "renewal"
-                        ? sortDir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                    }
-                    onClick={() => toggleColumnSort("renewal")}
-                    onKeyDown={onSortKey("renewal")}
-                  >
-                    Renewal
-                    <SortArrow active={sortKey === "renewal"} dir={sortDir} />
-                  </th>
-                  <th className="nf-type-label nf-table-cell text-left font-medium">
-                    Owner
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="nf-table-body">
-                {filtered.map((row, index) => {
-                  const selected = selectedId === row.id;
-                  const openRow = () => setSelectedId(row.id);
-                  const rowWeight = selected ? "font-semibold" : "font-medium";
-                  return (
-                    <motion.tr
-                      key={row.id}
-                      tabIndex={0}
-                      aria-selected={selected}
-                      onClick={openRow}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          openRow();
+          {filtered.length === 0 ? (
+            <p className="nf-type-secondary py-8">
+              No accounts match your search.
+            </p>
+          ) : (
+            <>
+              <AccountTableCards
+                displayRows={displayRows}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                rowMotion={rowMotion}
+              />
+              <div className="nf-panel nf-table-desktop overflow-hidden">
+                <table className="nf-table-fixed w-full border-collapse">
+                  <colgroup>
+                    <col style={{ width: "22%" }} />
+                    <col style={{ width: "10%" }} />
+                    <col style={{ width: "9%" }} />
+                    <col style={{ width: "26%" }} />
+                    <col style={{ width: "12%" }} />
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "10%" }} />
+                  </colgroup>
+                  <thead className="nf-table-head">
+                    <tr>
+                      <th className="nf-type-label nf-table-cell text-left font-medium">
+                        Company
+                      </th>
+                      <th
+                        className={`${thClass("arr")} pr-4 text-right`}
+                        tabIndex={0}
+                        aria-sort={
+                          sortKey === "arr"
+                            ? sortDir === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
                         }
-                      }}
-                      className="group cursor-pointer border-b border-line last:border-b-0"
-                      {...rowMotion(row.id, index)}
-                    >
-                      <td
-                        className={`nf-type-body whitespace-nowrap ${rowWeight} ${tableCellClass(selected)}`}
+                        onClick={() => toggleColumnSort("arr")}
+                        onKeyDown={onSortKey("arr")}
                       >
-                        {row.name}
-                      </td>
-                      <td
-                        className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right ${rowWeight} ${tableCellClass(selected)}`}
+                        ARR
+                        <SortArrow active={sortKey === "arr"} dir={sortDir} />
+                      </th>
+                      <th
+                        className={`${thClass("risk")} pr-4 text-right`}
+                        tabIndex={0}
+                        aria-sort={
+                          sortKey === "risk"
+                            ? sortDir === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        onClick={() => toggleColumnSort("risk")}
+                        onKeyDown={onSortKey("risk")}
                       >
-                        {row.arr}
-                      </td>
-                      <td
-                        className={`nf-type-body tabular-nums whitespace-nowrap pr-4 text-right font-semibold ${riskScoreClass(row.status)} ${tableCellClass(selected)}`}
+                        Risk
+                        <SortArrow active={sortKey === "risk"} dir={sortDir} />
+                      </th>
+                      <th className="nf-type-label nf-table-cell text-left font-medium">
+                        Reason
+                      </th>
+                      <th
+                        className={`${thClass("lastActive")} nf-table-cell-inset`}
+                        tabIndex={0}
+                        aria-sort={
+                          sortKey === "lastActive"
+                            ? sortDir === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        onClick={() => toggleColumnSort("lastActive")}
+                        onKeyDown={onSortKey("lastActive")}
                       >
-                        {row.risk}
-                      </td>
-                      <td
-                        className={`nf-table-cell-inset whitespace-nowrap ${tableCellClass(selected)}`}
+                        Last active
+                        <SortArrow
+                          active={sortKey === "lastActive"}
+                          dir={sortDir}
+                        />
+                      </th>
+                      <th
+                        className={`${thClass("renewal")} nf-table-cell-inset whitespace-nowrap pr-[8px]`}
+                        tabIndex={0}
+                        aria-sort={
+                          sortKey === "renewal"
+                            ? sortDir === "asc"
+                              ? "ascending"
+                              : "descending"
+                            : "none"
+                        }
+                        onClick={() => toggleColumnSort("renewal")}
+                        onKeyDown={onSortKey("renewal")}
                       >
-                        <StatusCell status={row.status} />
-                      </td>
-                      <td
-                        className={`nf-type-body nf-table-cell-reason text-ink-3 ${rowWeight} ${tableCellClass(selected)}`}
-                        title={row.reason}
-                      >
-                        {row.reason}
-                      </td>
-                      <td
-                        className={`nf-type-body nf-table-cell-inset tabular-nums whitespace-nowrap text-ink-3 ${rowWeight} ${tableCellClass(selected)}`}
-                      >
-                        {row.lastActive}
-                      </td>
-                      <td
-                        className={`nf-type-body nf-table-cell-inset tabular-nums whitespace-nowrap pr-[8px] ${rowWeight} ${tableCellClass(selected)}`}
-                      >
-                        {row.renewal}
-                      </td>
-                      <td
-                        className={`nf-type-body whitespace-nowrap text-ink-3 ${rowWeight} ${tableCellClass(selected)}`}
-                      >
-                        {row.owner}
-                      </td>
-                    </motion.tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            </div>
-          </>
-        )}
+                        Renewal
+                        <SortArrow
+                          active={sortKey === "renewal"}
+                          dir={sortDir}
+                        />
+                      </th>
+                      <th className="nf-type-label nf-table-cell text-left font-medium">
+                        Owner
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="nf-table-body">
+                    {displayRows.map((item) => {
+                      if (item.kind === "heading") {
+                        return (
+                          <tr key={`heading-${item.tier}`} className="nf-accounts-tier-row">
+                            <td colSpan={7} className="nf-accounts-tier-heading">
+                              {tierHeadingLabel(item.tier)}
+                              <span className="nf-accounts-tier-count">
+                                {" "}
+                                {item.count}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      }
+                      return renderDataRow(item.account, item.index);
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </motion.section>
       </div>
     </DashboardMain>
