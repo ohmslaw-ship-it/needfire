@@ -18,6 +18,9 @@ const captionByFile = Object.fromEntries(
   CASE_STUDY_SHOTS.map((shot) => [shot.file, shot.caption]),
 ) as Record<(typeof CASE_STUDY_SHOTS)[number]["file"], string>;
 
+const INTRO_LINE =
+  "A Monday brief for SaaS founders: who is going quiet, why, and what to send them.";
+
 export function enrichCaseStudyMarkdown(
   source: string,
   availability: Record<string, boolean>,
@@ -25,9 +28,21 @@ export function enrichCaseStudyMarkdown(
   const lines = source.split(/\r?\n/);
   const out: string[] = [];
   let inProduct = false;
+  let heroPlaced = false;
 
   for (const line of lines) {
     out.push(line);
+
+    if (
+      !heroPlaced &&
+      line.trim() === INTRO_LINE &&
+      availability["hero.jpg"]
+    ) {
+      out.push(
+        "\n![Needfire Brief with an account draft open in the drawer](case-study://hero.jpg)\n",
+      );
+      heroPlaced = true;
+    }
 
     const title = h2Title(line);
     if (title) {

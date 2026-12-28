@@ -86,6 +86,20 @@ function buildComponents(availability: Availability): Components {
     ),
     img: ({ src, alt }) => {
       const url = typeof src === "string" ? src : "";
+      if (url.startsWith("case-study://")) {
+        const file = url.replace("case-study://", "");
+        if (file !== "hero.jpg" || !availability["hero.jpg"]) return null;
+        return (
+          <figure className="nf-case-study-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/case-study/hero.jpg"
+              alt={alt ?? ""}
+              className="h-auto w-full"
+            />
+          </figure>
+        );
+      }
       if (!url.startsWith("case-shot://")) return null;
       const file = url.replace("case-shot://", "");
       return (
