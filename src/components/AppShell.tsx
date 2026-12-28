@@ -2,16 +2,12 @@
 
 import type { ReactNode } from "react";
 import { ScrollArea } from "./ScrollArea";
-import { Sheet } from "./Sheet";
 import { MobilePageFooter } from "./MobilePageFooter";
-import { Sidebar } from "./Sidebar";
 
-type AppShellProps = {
+type DashboardMainProps = {
   fixedHeader?: ReactNode;
   children: ReactNode;
-  /** Account drawer. Omit on Settings. */
   drawer?: ReactNode;
-  /** Constrains and centers main column content (e.g. Settings). */
   contentMaxWidth?: number;
 };
 
@@ -30,41 +26,42 @@ function ContentColumn({
   );
 }
 
-export function AppShell({
+/** Main column only — chrome lives in `DashboardLayout` via app layout. */
+export function DashboardMain({
   fixedHeader,
   children,
   drawer,
   contentMaxWidth,
-}: AppShellProps) {
+}: DashboardMainProps) {
   return (
-    <div className="relative isolate box-border flex h-dvh max-h-dvh w-full max-w-none flex-col overflow-hidden p-[var(--nf-shell-margin)]">
-      <Sheet>
-        <Sidebar />
-        <main className="nf-main-canvas flex min-h-0 min-w-0 flex-col overflow-hidden">
-          {fixedHeader != null ? (
-            <div className="shrink-0 px-[var(--nf-pad-x)] pt-[var(--nf-pad-top)]">
-              <ContentColumn maxWidth={contentMaxWidth}>
-                <div className="w-full min-w-0">{fixedHeader}</div>
-              </ContentColumn>
-            </div>
-          ) : null}
-          <ScrollArea className="min-h-0 flex-1">
-            <div
-              className={`w-full min-w-0 px-[var(--nf-pad-x)] pb-[var(--nf-pad-bottom)]${
-                fixedHeader == null ? " pt-[var(--nf-pad-top)]" : ""
-              }`}
-            >
-              <ContentColumn maxWidth={contentMaxWidth}>
-                <div className="w-full min-w-0">
-                  {children}
-                  <MobilePageFooter />
-                </div>
-              </ContentColumn>
-            </div>
-          </ScrollArea>
-        </main>
-      </Sheet>
+    <>
+      <main className="nf-main-canvas flex min-h-0 min-w-0 flex-col overflow-hidden">
+        {fixedHeader != null ? (
+          <div className="shrink-0 px-[var(--nf-pad-x)] pt-[var(--nf-pad-top)]">
+            <ContentColumn maxWidth={contentMaxWidth}>
+              <div className="w-full min-w-0">{fixedHeader}</div>
+            </ContentColumn>
+          </div>
+        ) : null}
+        <ScrollArea className="min-h-0 flex-1">
+          <div
+            className={`w-full min-w-0 px-[var(--nf-pad-x)] pb-[var(--nf-pad-bottom)]${
+              fixedHeader == null ? " pt-[var(--nf-pad-top)]" : ""
+            }`}
+          >
+            <ContentColumn maxWidth={contentMaxWidth}>
+              <div className="w-full min-w-0">
+                {children}
+                <MobilePageFooter />
+              </div>
+            </ContentColumn>
+          </div>
+        </ScrollArea>
+      </main>
       {drawer}
-    </div>
+    </>
   );
 }
+
+/** @deprecated Use `DashboardMain` inside the `(dashboard)` layout. */
+export const AppShell = DashboardMain;

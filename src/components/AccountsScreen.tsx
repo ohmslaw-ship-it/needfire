@@ -12,7 +12,7 @@ import { useBookSummary } from "@/lib/useBookSummary";
 import { useRowIntro } from "@/lib/useRowIntro";
 import { AccountDrawer } from "./AccountDrawer";
 import { AccountTableCards } from "./AccountTableCards";
-import { AppShell } from "./AppShell";
+import { DashboardMain } from "./AppShell";
 import { riskScoreClass, tableCellClass } from "./RiskBar";
 
 type StatusFilter = "all" | AccountStatus;
@@ -37,9 +37,9 @@ function rise(reduced: boolean, delay: number) {
   return reduced
     ? {}
     : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.45, delay, ease: [0, 0, 0.2, 1] as const },
+        initial: { y: 10 },
+        animate: { y: 0 },
+        transition: { duration: 0.35, delay, ease: [0, 0, 0.2, 1] as const },
       };
 }
 
@@ -184,7 +184,7 @@ export function AccountsScreen() {
   }
 
   return (
-    <AppShell
+    <DashboardMain
       drawer={
         <AccountDrawer
           accountId={selectedId}
@@ -453,6 +453,6 @@ export function AccountsScreen() {
         )}
         </motion.section>
       </div>
-    </AppShell>
+    </DashboardMain>
   );
 }

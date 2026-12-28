@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { AccountDrawer } from "./AccountDrawer";
-import { AppShell } from "./AppShell";
+import { DashboardMain } from "./AppShell";
 import { AtRiskTable } from "./AtRiskTable";
 import { BriefHeader } from "./BriefHeader";
 import { CantWaitSection } from "./CantWaitSection";
@@ -14,9 +14,9 @@ function rise(reduced: boolean, delay: number) {
   return reduced
     ? {}
     : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.45, delay, ease: [0, 0, 0.2, 1] as const },
+        initial: { y: 10 },
+        animate: { y: 0 },
+        transition: { duration: 0.35, delay, ease: [0, 0, 0.2, 1] as const },
       };
 }
 
@@ -25,7 +25,7 @@ export function BriefScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   return (
-    <AppShell
+    <DashboardMain
       fixedHeader={
         <motion.div {...rise(reducedMotion, 0)}>
           <BriefHeader />
@@ -48,6 +48,6 @@ export function BriefScreen() {
       <motion.div {...rise(reducedMotion, 0.6)}>
         <AtRiskTable selectedId={selectedId} onSelect={setSelectedId} />
       </motion.div>
-    </AppShell>
+    </DashboardMain>
   );
 }

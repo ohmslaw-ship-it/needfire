@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/Providers";
 import { geist } from "@/lib/fonts";
 import { siteDescription, siteOgImage, siteUrl } from "@/lib/site";
@@ -23,6 +23,11 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [siteOgImage],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#eef3f6",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

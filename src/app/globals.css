@@ -143,6 +143,11 @@
     box-sizing: border-box;
   }
 
+  html {
+    color-scheme: light;
+    background: var(--bg);
+  }
+
   html,
   body {
     margin: 0;

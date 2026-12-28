@@ -6,7 +6,7 @@ import type { Tone } from "@/data/sample";
 import { useSettings } from "@/context/SettingsContext";
 import { SIGNAL_META } from "@/lib/riskSignals";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { AppShell } from "./AppShell";
+import { DashboardMain } from "./AppShell";
 
 const teamOwners = ["Meera", "Arjun", "Ritika"] as const;
 
@@ -20,9 +20,9 @@ function rise(reduced: boolean) {
   return reduced
     ? {}
     : {
-        initial: { opacity: 0, y: 10 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.4, ease: [0, 0, 0.2, 1] as const },
+        initial: { y: 8 },
+        animate: { y: 0 },
+        transition: { duration: 0.3, ease: [0, 0, 0.2, 1] as const },
       };
 }
 
@@ -137,7 +137,7 @@ export function SettingsScreen() {
   );
 
   return (
-    <AppShell fixedHeader={fixedHeader} contentMaxWidth={720}>
+    <DashboardMain fixedHeader={fixedHeader} contentMaxWidth={720}>
       <motion.div {...rise(reducedMotion)}>
         <Section title="Workspace">
           <FieldRow label="Company">
@@ -309,6 +309,6 @@ export function SettingsScreen() {
           </div>
         </Section>
       </motion.div>
-    </AppShell>
+    </DashboardMain>
   );
 }
