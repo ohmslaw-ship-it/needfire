@@ -14,6 +14,8 @@ export function NeedfireWordmark({
   theme = "dark",
 }: NeedfireWordmarkProps) {
   const sizePx = `${size}px`;
+  const flameW = Math.max(1, Math.round(size * 0.34));
+  const flameH = Math.max(1, Math.round(size * 0.42));
   const textClass = theme === "light" ? "text-[var(--sidebar-text)]" : "text-ink";
 
   return (
@@ -27,8 +29,11 @@ export function NeedfireWordmark({
         <span className="relative inline-block">
           ı
           <svg
+            width={flameW}
+            height={flameH}
             className="pointer-events-none absolute top-[-0.02em] left-1/2 h-[0.42em] w-[0.34em] -translate-x-1/2"
             style={{ fill: "var(--flame)" }}
+            fill="#e5484d"
             viewBox="0 0 16 16"
             aria-hidden
           >

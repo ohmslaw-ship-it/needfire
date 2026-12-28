@@ -30,10 +30,16 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const canvasBg = "#eef3f6";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={geist.variable}>
-      <body>
+    <html
+      lang="en"
+      className={`${geist.variable} ${geist.className}`}
+      style={{ background: canvasBg }}
+    >
+      <body style={{ background: canvasBg, margin: 0 }}>
         <Providers>{children}</Providers>
       </body>
     </html>
