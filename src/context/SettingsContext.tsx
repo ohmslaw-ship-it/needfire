@@ -29,6 +29,7 @@ type SettingsContextValue = {
   settings: NeedfireSettings;
   weights: SignalWeights;
   thresholds: RiskThresholds;
+  hydrated: boolean;
   defaultTone: Tone;
   signOffName: string;
   aiMode: AiDraftMode;
@@ -36,6 +37,7 @@ type SettingsContextValue = {
   savedVisible: boolean;
   setWeight: (id: SignalId, value: number) => void;
   setThreshold: (key: keyof RiskThresholds, value: number) => void;
+  setRiskSnapshot: (weights: SignalWeights, thresholds: RiskThresholds) => void;
   setAiMode: (mode: AiDraftMode) => void;
   setApiKey: (key: string) => void;
   setDefaultTone: (tone: Tone) => void;
@@ -134,14 +136,33 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         const n = Number.isFinite(value)
           ? Math.min(100, Math.max(0, Math.round(value)))
           : prev.thresholds[key];
+        let watch = prev.thresholds.watch;
+        let critical = prev.thresholds.critical;
+        if (key === "watch") {
+          watch = n;
+          if (critical <= watch) critical = Math.min(100, watch + 1);
+        } else {
+          critical = n;
+          if (critical <= watch) watch = Math.max(0, critical - 1);
+        }
         return {
           ...prev,
-          thresholds: { ...prev.thresholds, [key]: n },
+          thresholds: { watch, critical },
         };
       });
       markSaved();
     },
     [markSaved],
+  );
+
+  const setRiskSnapshot = useCallback(
+    (weights: SignalWeights, thresholds: RiskThresholds) => {
+      updateSettings({
+        weights: { ...weights },
+        thresholds: { ...thresholds },
+      });
+    },
+    [updateSettings],
   );
 
   const resetRiskToDefaults = useCallback(() => {
@@ -156,6 +177,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       settings,
       weights: settings.weights,
       thresholds: settings.thresholds,
+      hydrated,
       defaultTone: settings.defaultTone,
       signOffName: settings.signOffName,
       aiMode: settings.aiMode,
@@ -163,6 +185,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       savedVisible,
       setWeight,
       setThreshold,
+      setRiskSnapshot,
       setAiMode: (mode) => updateSettings({ aiMode: mode }),
       setApiKey: (key) => {
         setSettings((prev) => ({ ...prev, apiKey: key }));
@@ -173,9 +196,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }),
     [
       settings,
+      hydrated,
       savedVisible,
       setWeight,
       setThreshold,
+      setRiskSnapshot,
       resetRiskToDefaults,
       updateSettings,
     ],

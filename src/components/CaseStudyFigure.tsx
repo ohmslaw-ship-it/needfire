@@ -10,13 +10,13 @@ export function CaseStudyFigure({ src, caption, available }: CaseStudyFigureProp
   if (!available) return null;
 
   return (
-    <figure className="nf-case-study-figure mb-10">
-      <div className="overflow-hidden rounded-[12px] border border-line bg-card shadow-[0_1px_2px_rgba(22,24,29,0.04),0_12px_32px_-12px_rgba(22,24,29,0.10)]">
+    <figure className="nf-case-study-figure mb-12 w-full">
+      <div className="overflow-hidden rounded-[16px] border border-[var(--hair)] bg-card shadow-[var(--shadow-card)]">
         <Image
           src={src}
           alt={caption}
-          width={1360}
-          height={860}
+          width={2040}
+          height={1290}
           className="h-auto w-full"
           sizes="(max-width: 680px) 100vw, 680px"
         />

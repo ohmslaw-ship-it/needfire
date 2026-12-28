@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import type { AccountStatus } from "@/data/accounts";
 import { useComputedAccounts } from "@/lib/useComputedAccounts";
 import { CantWaitCard } from "./CantWaitCard";
 
@@ -19,6 +20,7 @@ export function CantWaitSection({ selectedId, onSelect }: CantWaitSectionProps) 
         id: account.id,
         name: account.name,
         score: account.risk,
+        status: account.status as AccountStatus,
         arr: account.arr,
         reason: account.reason,
         whenLabel: `Renews ${account.renewal}`,
@@ -28,13 +30,13 @@ export function CantWaitSection({ selectedId, onSelect }: CantWaitSectionProps) 
   return (
     <section>
       <h2 className="nf-type-section">Can’t wait</h2>
-      <div className="mt-4 grid grid-cols-3 gap-4">
+      <div className="nf-cant-wait-grid mt-4">
         {cards.map((account) => (
           <CantWaitCard
             key={account.id}
             account={account}
             selected={selectedId === account.id}
-            onSelect={() => onSelect(account.id)}
+            onOpenDraft={() => onSelect(account.id)}
           />
         ))}
       </div>

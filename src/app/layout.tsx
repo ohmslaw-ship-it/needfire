@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/Providers";
-import { fontBody, fontDisplay } from "@/lib/fonts";
+import { geist } from "@/lib/fonts";
 import { siteDescription, siteOgImage, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -25,10 +25,21 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#eef3f6",
+  colorScheme: "light",
+};
+
+const canvasBg = "#eef3f6";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontDisplay.variable} ${fontBody.variable}`}>
-      <body>
+    <html
+      lang="en"
+      className={`${geist.variable} ${geist.className}`}
+      style={{ background: canvasBg }}
+    >
+      <body style={{ background: canvasBg, margin: 0 }}>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -26,6 +26,15 @@ export function getCaseStudyShotAvailability(): Record<string, boolean> {
       out[shot.file] = false;
     }
   }
+  try {
+    fs.accessSync(
+      path.join(process.cwd(), "public", "case-study", "hero.jpg"),
+      fs.constants.R_OK,
+    );
+    out["hero.jpg"] = true;
+  } catch {
+    out["hero.jpg"] = false;
+  }
   return out;
 }
 

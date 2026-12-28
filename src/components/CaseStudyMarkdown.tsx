@@ -28,17 +28,17 @@ function paragraphIsOnlyFigureChild(children: ReactNode): boolean {
 function buildComponents(availability: Availability): Components {
   return {
     h1: ({ children }) => (
-      <h1 className="mb-2 font-display text-[48px] font-normal leading-[1.12] tracking-[-0.02em] text-ink [font-variation-settings:'SOFT'_100,'opsz'_48]">
+      <h1 className="mb-2 font-display text-[48px] leading-[1.12] tracking-[-0.02em] text-ink">
         {children}
       </h1>
     ),
     h2: ({ children }) => (
-      <h2 className="nf-case-study-h2 font-display text-[26px] font-normal leading-[1.25] tracking-[-0.015em] text-ink [font-variation-settings:'SOFT'_100,'opsz'_32]">
+      <h2 className="nf-case-study-h2 font-display text-[26px] leading-[1.25] tracking-[-0.02em] text-ink">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="mt-8 font-display text-[20px] font-normal leading-[1.3] tracking-[-0.01em] text-ink">
+      <h3 className="mt-8 font-display text-[20px] leading-[1.3] tracking-[-0.02em] text-ink">
         {children}
       </h3>
     ),
@@ -72,7 +72,7 @@ function buildComponents(availability: Availability): Components {
         <a
           href={href}
           {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="font-medium text-ink-2 underline decoration-ember decoration-[1.5px] underline-offset-[3px] transition-colors hover:text-ink"
+          className="font-medium text-ink-2 underline decoration-ink decoration-[1.5px] underline-offset-[3px] transition-colors hover:text-ink"
         >
           {children}
         </a>
@@ -86,6 +86,20 @@ function buildComponents(availability: Availability): Components {
     ),
     img: ({ src, alt }) => {
       const url = typeof src === "string" ? src : "";
+      if (url.startsWith("case-study://")) {
+        const file = url.replace("case-study://", "");
+        if (file !== "hero.jpg" || !availability["hero.jpg"]) return null;
+        return (
+          <figure className="nf-case-study-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/case-study/hero.jpg"
+              alt={alt ?? ""}
+              className="h-auto w-full"
+            />
+          </figure>
+        );
+      }
       if (!url.startsWith("case-shot://")) return null;
       const file = url.replace("case-shot://", "");
       return (
