@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import {
   renewalInDaysLabel,
   renewalIsSoon,
@@ -13,7 +12,6 @@ type AccountTableCardsProps = {
   displayRows: AccountDisplayRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  rowMotion: (id: string, index: number) => Record<string, unknown>;
   /** Brief at-risk table hides last active on mobile cards. */
   showLastActive?: boolean;
 };
@@ -22,7 +20,6 @@ export function AccountTableCards({
   displayRows,
   selectedId,
   onSelect,
-  rowMotion,
   showLastActive = true,
 }: AccountTableCardsProps) {
   return (
@@ -40,12 +37,12 @@ export function AccountTableCards({
           );
         }
 
-        const { account: row, index } = item;
+        const { account: row } = item;
         const selected = selectedId === row.id;
         const soon = renewalIsSoon(row);
 
         return (
-          <motion.button
+          <button
             key={row.id}
             type="button"
             aria-pressed={selected}
@@ -53,7 +50,6 @@ export function AccountTableCards({
             className={`nf-accounts-card w-full rounded-[20px] bg-card p-4 text-left shadow-[var(--shadow-card)] ${
               selected ? "nf-accounts-card-selected" : ""
             }`}
-            {...rowMotion(row.id, index)}
           >
             <div className="flex items-baseline justify-between gap-3">
               <span className="nf-type-body font-semibold text-ink">
@@ -93,7 +89,7 @@ export function AccountTableCards({
             >
               {row.risk}
             </span>
-          </motion.button>
+          </button>
         );
       })}
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { allAccounts, type AccountStatus } from "@/data/accounts";
 import {
   accountScoreMoves,
@@ -12,8 +12,6 @@ import {
 import type { RiskThresholds, SignalWeights } from "@/lib/riskSignals";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-
-const motionEase = [0.22, 1, 0.36, 1] as const;
 
 function statusLabel(status: AccountStatus): string {
   if (status === "critical") return "Critical";
@@ -33,28 +31,6 @@ function formatCountDelta(delta: number): string | null {
   return `${sign}${Math.abs(delta)}`;
 }
 
-function AnimatedMetric({
-  value,
-  className,
-  reduced,
-}: {
-  value: number;
-  className: string;
-  reduced: boolean;
-}) {
-  return (
-    <motion.span
-      key={value}
-      className={className}
-      initial={reduced ? false : { opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.15, ease: motionEase }}
-    >
-      {value}
-    </motion.span>
-  );
-}
-
 function MoveRow({
   move,
   reduced,
@@ -63,11 +39,16 @@ function MoveRow({
   reduced: boolean;
 }) {
   const tierChanged = move.oldStatus !== move.newStatus;
+  const fade = reduced
+    ? { duration: 0 }
+    : { duration: 0.12, ease: "linear" as const };
 
   return (
     <motion.li
-      layout={!reduced}
-      transition={{ duration: 0.15, ease: motionEase }}
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={reduced ? undefined : { opacity: 0 }}
+      transition={fade}
       className="border-b border-line py-3 last:border-b-0"
     >
       <div className="flex items-baseline justify-between gap-3">
@@ -160,11 +141,9 @@ export function SettingsWhoMovesPreview({
 
       <div className="mt-6 flex gap-8">
         <div>
-          <AnimatedMetric
-            value={currentSnap.critical}
-            reduced={reduced}
-            className="block text-[28px] font-semibold leading-none tabular-nums text-[#d93a35]"
-          />
+          <span className="block text-[28px] font-semibold leading-none tabular-nums text-[#d93a35]">
+            {currentSnap.critical}
+          </span>
           <span className="nf-type-label mt-1 block">Critical</span>
           {formatCountDelta(criticalDelta) ? (
             <span className="nf-type-label mt-0.5 block tabular-nums">
@@ -173,11 +152,9 @@ export function SettingsWhoMovesPreview({
           ) : null}
         </div>
         <div>
-          <AnimatedMetric
-            value={currentSnap.watch}
-            reduced={reduced}
-            className="block text-[28px] font-semibold leading-none tabular-nums text-[#c26a12]"
-          />
+          <span className="block text-[28px] font-semibold leading-none tabular-nums text-[#c26a12]">
+            {currentSnap.watch}
+          </span>
           <span className="nf-type-label mt-1 block">Watch</span>
           {formatCountDelta(watchDelta) ? (
             <span className="nf-type-label mt-0.5 block tabular-nums">
@@ -192,13 +169,13 @@ export function SettingsWhoMovesPreview({
           Drag a weight to see who moves.
         </p>
       ) : visibleMoves.length > 0 ? (
-        <LayoutGroup>
-          <ul className="nf-settings-mover-list mt-6 list-none p-0">
+        <ul className="nf-settings-mover-list mt-6 list-none p-0">
+          <AnimatePresence initial={false}>
             {visibleMoves.map((move) => (
               <MoveRow key={move.id} move={move} reduced={reduced} />
             ))}
-          </ul>
-        </LayoutGroup>
+          </AnimatePresence>
+        </ul>
       ) : null}
 
       <button

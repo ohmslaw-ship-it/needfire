@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { AccountDrawer } from "./AccountDrawer";
 import { DashboardMain } from "./AppShell";
@@ -10,16 +9,6 @@ import { BriefHeader } from "./BriefHeader";
 import { CantWaitSection } from "./CantWaitSection";
 import { KpiRow } from "./KpiRow";
 
-function rise(reduced: boolean, delay: number) {
-  return reduced
-    ? {}
-    : {
-        initial: { y: 10 },
-        animate: { y: 0 },
-        transition: { duration: 0.35, delay, ease: [0, 0, 0.2, 1] as const },
-      };
-}
-
 export function BriefScreen() {
   const reducedMotion = usePrefersReducedMotion();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -27,9 +16,9 @@ export function BriefScreen() {
   return (
     <DashboardMain
       fixedHeader={
-        <motion.div {...rise(reducedMotion, 0)}>
+        <div className="nf-enter">
           <BriefHeader />
-        </motion.div>
+        </div>
       }
       drawer={
         <AccountDrawer
@@ -39,15 +28,13 @@ export function BriefScreen() {
         />
       }
     >
-      <motion.div {...rise(reducedMotion, 0.2)}>
+      <div className="nf-enter nf-enter-2">
         <KpiRow />
-      </motion.div>
-      <motion.div {...rise(reducedMotion, 0.4)}>
+      </div>
+      <div className="nf-enter nf-enter-3">
         <CantWaitSection selectedId={selectedId} onSelect={setSelectedId} />
-      </motion.div>
-      <motion.div {...rise(reducedMotion, 0.6)}>
         <AtRiskTable selectedId={selectedId} onSelect={setSelectedId} />
-      </motion.div>
+      </div>
     </DashboardMain>
   );
 }

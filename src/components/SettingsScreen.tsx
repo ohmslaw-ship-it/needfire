@@ -25,16 +25,6 @@ const toneOptions: { id: Tone; label: string }[] = [
   { id: "executive", label: "Executive" },
 ];
 
-function rise(reduced: boolean) {
-  return reduced
-    ? {}
-    : {
-        initial: { y: 8 },
-        animate: { y: 0 },
-        transition: { duration: 0.3, ease: [0, 0, 0.2, 1] as const },
-      };
-}
-
 function Section({
   title,
   children,
@@ -174,7 +164,7 @@ export function SettingsScreen() {
 
   return (
     <DashboardMain fixedHeader={fixedHeader} contentMaxWidth={1048}>
-      <motion.div {...rise(reducedMotion)}>
+      <div className="nf-enter">
         <div className="nf-settings-layout">
           <div className="nf-settings-form">
             <Section title="Workspace">
@@ -335,7 +325,7 @@ export function SettingsScreen() {
 
           <SettingsWhoMovesPreview {...previewProps} variant="sticky" />
         </div>
-      </motion.div>
+      </div>
     </DashboardMain>
   );
 }

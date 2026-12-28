@@ -4,7 +4,6 @@ import {
   readCaseStudyMarkdown,
 } from "@/lib/caseStudyAssets";
 import { enrichCaseStudyMarkdown } from "@/lib/enrichCaseStudyMarkdown";
-import { CaseStudyFade } from "./CaseStudyFade";
 import { CaseStudyMarkdown } from "./CaseStudyMarkdown";
 import { ScrollArea } from "./ScrollArea";
 import { NeedfireWordmark } from "./NeedfireWordmark";
@@ -28,14 +27,14 @@ export function CaseStudyScreen() {
           </header>
           <ScrollArea className="min-h-0 flex-1">
             <div className="px-[var(--nf-pad-x)] py-10 pb-[var(--nf-pad-bottom)]">
-              <CaseStudyFade>
+              <div className="nf-enter w-full">
                 <div className="nf-case-study-panel mx-auto w-full max-w-[720px] px-8 py-10 sm:px-10">
                   <CaseStudyMarkdown
                     source={source}
                     availability={availability}
                   />
                 </div>
-              </CaseStudyFade>
+              </div>
             </div>
           </ScrollArea>
         </main>

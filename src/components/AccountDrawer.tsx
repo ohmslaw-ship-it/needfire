@@ -76,7 +76,7 @@ function AccountDrawerBody({
 
   const crossFade = reducedMotion
     ? { duration: 0 }
-    : { duration: 0.25, ease: [0, 0, 0.2, 1] as const };
+    : { duration: 0.15, ease: "linear" as const };
 
   return (
     <>
@@ -201,13 +201,21 @@ export function AccountDrawer({
   const displayId = shownId;
   const open = accountId !== null;
 
-  const slideTransition = reducedMotion
+  const panelEnter = reducedMotion
     ? { duration: 0 }
-    : { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const };
-
+    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const };
+  const panelExit = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.2, ease: [0.4, 0, 1, 1] as const };
+  const scrimEnter = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.2, ease: "linear" as const };
+  const scrimExit = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.16, ease: "linear" as const };
   const crossFade = reducedMotion
     ? { duration: 0 }
-    : { duration: 0.25, ease: [0, 0, 0.2, 1] as const };
+    : { duration: 0.15, ease: "linear" as const };
 
   useEffect(() => {
     if (!open) return;
@@ -258,8 +266,12 @@ export function AccountDrawer({
             onClick={onClose}
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={reducedMotion ? undefined : { opacity: 0 }}
-            transition={slideTransition}
+            exit={
+              reducedMotion
+                ? undefined
+                : { opacity: 0, transition: scrimExit }
+            }
+            transition={scrimEnter}
           />
           <motion.aside
             ref={panelRef}
@@ -272,10 +284,14 @@ export function AccountDrawer({
                 ? "w-[480px] max-w-[100vw] border-l"
                 : "w-full max-w-none border-0"
             }`}
-            initial={reducedMotion ? false : { x: wide ? 32 : "100%" }}
+            initial={reducedMotion ? false : { x: "100%" }}
             animate={{ x: 0 }}
-            exit={reducedMotion ? undefined : { x: wide ? 32 : "100%" }}
-            transition={slideTransition}
+            exit={
+              reducedMotion
+                ? undefined
+                : { x: "100%", transition: panelExit }
+            }
+            transition={panelEnter}
           >
             <div className="nf-type-secondary flex shrink-0 justify-between px-6 pt-6 sm:px-8 sm:pt-[30px]">
               <span>Account</span>

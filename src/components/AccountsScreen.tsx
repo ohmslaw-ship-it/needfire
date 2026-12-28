@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { motion } from "motion/react";
 import {
   accountsTotalCount,
   type Account,
@@ -14,7 +13,6 @@ import {
 } from "@/lib/accountsDisplay";
 import { useComputedAccounts } from "@/lib/useComputedAccounts";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { useRowIntro } from "@/lib/useRowIntro";
 import { AccountDrawer } from "./AccountDrawer";
 import { AccountRenewalCell } from "./AccountRenewalCell";
 import { AccountTableCards } from "./AccountTableCards";
@@ -38,16 +36,6 @@ const sortOptions: { id: SortKey; label: string }[] = [
   { id: "renewal", label: "Renewal" },
   { id: "lastActive", label: "Last active" },
 ];
-
-function rise(reduced: boolean, delay: number) {
-  return reduced
-    ? {}
-    : {
-        initial: { y: 10 },
-        animate: { y: 0 },
-        transition: { duration: 0.35, delay, ease: [0, 0, 0.2, 1] as const },
-      };
-}
 
 function statusCounts(accounts: Account[]) {
   return {
@@ -117,7 +105,6 @@ function SortArrow({ active, dir }: { active: boolean; dir: SortDir }) {
 export function AccountsScreen() {
   const reducedMotion = usePrefersReducedMotion();
   const allAccounts = useComputedAccounts();
-  const rowMotion = useRowIntro();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -173,13 +160,13 @@ export function AccountsScreen() {
     setSelectedId(id);
   }
 
-  function renderDataRow(row: Account, index: number) {
+  function renderDataRow(row: Account) {
     const selected = selectedId === row.id;
     const rowWeight = selected ? "font-semibold" : "font-medium";
     const cell = accountsRowCellClass(selected);
 
     return (
-      <motion.tr
+      <tr
         key={row.id}
         tabIndex={0}
         aria-selected={selected}
@@ -191,7 +178,6 @@ export function AccountsScreen() {
           }
         }}
         className="nf-accounts-data-row group cursor-pointer border-b border-line last:border-b-0"
-        {...rowMotion(row.id, index)}
       >
         <td className={`nf-type-body whitespace-nowrap ${rowWeight} ${cell}`}>
           {row.name}
@@ -227,7 +213,7 @@ export function AccountsScreen() {
         >
           {row.owner}
         </td>
-      </motion.tr>
+      </tr>
     );
   }
 
@@ -242,17 +228,14 @@ export function AccountsScreen() {
       }
     >
       <div className="w-full min-w-0">
-        <motion.header {...rise(reducedMotion, 0)} className="pb-5">
+        <header className="nf-enter pb-5">
           <h1 className="nf-type-page-title">Accounts</h1>
           <p className="nf-type-body mt-2 text-muted">
             {accountsTotalCount} accounts · showing {allAccounts.length} in demo
           </p>
-        </motion.header>
+        </header>
 
-        <motion.div
-          className="nf-accounts-toolbar pb-6"
-          {...rise(reducedMotion, 0.15)}
-        >
+        <div className="nf-accounts-toolbar nf-enter nf-enter-2 pb-6">
           <label className="nf-accounts-search nf-type-body">
             <SearchIcon />
             <span className="sr-only">Search accounts</span>
@@ -308,9 +291,9 @@ export function AccountsScreen() {
               ))}
             </select>
           </label>
-        </motion.div>
+        </div>
 
-        <motion.section className="min-h-0 w-full" {...rise(reducedMotion, 0.25)}>
+        <section className="nf-enter nf-enter-3 min-h-0 w-full">
           {filtered.length === 0 ? (
             <p className="nf-type-secondary py-8">
               No accounts match your search.
@@ -321,7 +304,6 @@ export function AccountsScreen() {
                 displayRows={displayRows}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
-                rowMotion={rowMotion}
               />
               <div className="nf-panel nf-table-desktop overflow-hidden">
                 <table className="nf-table-fixed w-full border-collapse">
@@ -432,14 +414,14 @@ export function AccountsScreen() {
                           </tr>
                         );
                       }
-                      return renderDataRow(item.account, item.index);
+                      return renderDataRow(item.account);
                     })}
                   </tbody>
                 </table>
               </div>
             </>
           )}
-        </motion.section>
+        </section>
       </div>
     </DashboardMain>
   );
