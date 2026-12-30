@@ -72,4 +72,4 @@ Needfire is a founder-first Monday view, not an enterprise CS platform. The job 
 
 Designed and built by Om Raje.
 
-[LinkedIn](https://www.linkedin.com/in/om-raje-a06103286) · [GitHub](https://github.com/ohmslaw-ship-it)
+[LinkedIn](https://www.linkedin.com/in/om-raje-design) · [GitHub](https://github.com/ohmslaw-ship-it)
